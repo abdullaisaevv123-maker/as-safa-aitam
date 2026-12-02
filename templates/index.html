@@ -5427,6 +5427,55 @@ function buildDocxFieldRowXml(labelAr, valueText, shadeHex = 'FFFFFF'){
     </w:tr>`;
 }
 
+function buildDocxFooterBarXml(){
+    return `<w:tbl>
+        <w:tblPr>
+            <w:tblW w:w="9600" w:type="dxa"/>
+            <w:tblBorders>
+                <w:top w:val="single" w:sz="12" w:space="0" w:color="0D5C46"/>
+                <w:bottom w:val="none"/><w:left w:val="none"/><w:right w:val="none"/>
+                <w:insideH w:val="none"/><w:insideV w:val="none"/>
+            </w:tblBorders>
+        </w:tblPr>
+        <w:tr>
+            <w:tc>
+                <w:tcPr><w:tcW w:w="4800" w:type="dxa"/><w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/></w:tcMar></w:tcPr>
+                ${buildDocxParagraphXml('تقرير كفالة يتيم', { align: 'left', bold: true, size: 22, color: '0D5C46', spaceAfter: 0 })}
+            </w:tc>
+            <w:tc>
+                <w:tcPr><w:tcW w:w="4800" w:type="dxa"/><w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/></w:tcMar></w:tcPr>
+                ${buildDocxParagraphXml('الصفا الإنسانية  |  ALSAFA HUMANITY', { align: 'right', bold: true, size: 22, color: '0D5C46', spaceAfter: 0 })}
+            </w:tc>
+        </w:tr>
+    </w:tbl>`;
+}
+
+function buildDocxFramedPhotoXml(rId, docPrId, widthPx, heightPx){
+    if(!rId) return '';
+    return `<w:tbl>
+        <w:tblPr>
+            <w:jc w:val="center"/>
+            <w:tblW w:w="8600" w:type="dxa"/>
+            <w:tblBorders>
+                <w:top w:val="single" w:sz="18" w:space="0" w:color="0D5C46"/>
+                <w:left w:val="single" w:sz="18" w:space="0" w:color="0D5C46"/>
+                <w:bottom w:val="single" w:sz="18" w:space="0" w:color="0D5C46"/>
+                <w:right w:val="single" w:sz="18" w:space="0" w:color="0D5C46"/>
+            </w:tblBorders>
+        </w:tblPr>
+        <w:tr>
+            <w:tc>
+                <w:tcPr>
+                    <w:tcW w:w="8600" w:type="dxa"/>
+                    <w:shd w:val="clear" w:color="auto" w:fill="FAF8F3"/>
+                    <w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tcMar>
+                </w:tcPr>
+                ${buildDocxImageXml(rId, docPrId, widthPx, heightPx, 'center')}
+            </w:tc>
+        </w:tr>
+    </w:tbl>`;
+}
+
 async function buildOrphanReportDocxBlob(payload){
     if(typeof JSZip === 'undefined'){
         throw new Error('JSZip китепканасы жүктөлгөн жок');
@@ -5447,9 +5496,9 @@ async function buildOrphanReportDocxBlob(payload){
     };
 
     const p10Img = await imageSrcToJpegBytes(payload.bundle?.slots?.photo10, 700, 900);
-    const p1Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo1, 900, 700);
-    const p2Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo2, 900, 700);
-    const p3Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo3, 900, 700);
+    const p1Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo1, 1000, 750);
+    const p2Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo2, 1000, 750);
+    const p3Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo3, 1000, 750);
     const qrImg  = await fetchQrPngBytes(payload.link);
 
     const rId10 = addMedia(p10Img, 'photo10');
@@ -5458,13 +5507,79 @@ async function buildOrphanReportDocxBlob(payload){
     const rId3  = addMedia(p3Img, 'photo3');
     const rIdQr = addMedia(qrImg, 'qrcode');
 
-    const rows = [
-        ['الدولة', payload.country || 'قرغيزستان'],
-        ['رقم الملف', payload.fileNumber || ''],
-        ['اسم الكافل', payload.sponsor || ''],
-        ['اسم اليتيم', payload.beneficiary || ''],
-        ['رقم الكافل', payload.beneficiary_number || ''],
-        ['الرقم الداخلي', payload.internal_number || ''],
+    const fitBox = (imgObj, maxW, maxH) => {
+        if(!imgObj) return { w: maxW, h: maxH };
+        const scale = Math.min(maxW / imgObj.w, maxH / imgObj.h);
+        return { w: Math.round(imgObj.w * scale), h: Math.round(imgObj.h * scale) };
+    };
+
+    // --- PAGE 1: ALSAFA HUMANITY HEADER + PHOTO10 + KEY INFO + DETAILS ---
+    const page1Banner = `<w:tbl>
+        <w:tblPr>
+            <w:tblW w:w="9600" w:type="dxa"/>
+            <w:tblBorders>
+                <w:top w:val="none"/><w:left w:val="none"/><w:right w:val="none"/>
+                <w:bottom w:val="single" w:sz="18" w:space="0" w:color="C5B396"/>
+                <w:insideH w:val="none"/><w:insideV w:val="none"/>
+            </w:tblBorders>
+        </w:tblPr>
+        <w:tr>
+            <w:tc>
+                <w:tcPr>
+                    <w:tcW w:w="9600" w:type="dxa"/>
+                    <w:shd w:val="clear" w:color="auto" w:fill="0D5C46"/>
+                    <w:tcMar><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tcMar>
+                </w:tcPr>
+                ${buildDocxParagraphXml('الصفا الإنسانية  —  ALSAFA HUMANITY', { align: 'center', bold: true, size: 28, color: 'FFFFFF', spaceAfter: 30 })}
+                ${buildDocxParagraphXml('استمارة تقرير كفالة يتيم', { align: 'center', bold: true, size: 32, color: 'F3E5AB', spaceAfter: 0 })}
+            </w:tc>
+        </w:tr>
+    </w:tbl>`;
+
+    const p10Size = fitBox(p10Img, 175, 225);
+    const p10CellXml = rId10
+        ? buildDocxImageXml(rId10, nextDocPrId++, p10Size.w, p10Size.h, 'center')
+        : buildDocxParagraphXml('الصورة الشخصية', { align: 'center', bold: true, size: 22, color: '64748B', spaceAfter: 0 });
+
+    const topProfileGrid = `<w:tbl>
+        <w:tblPr>
+            <w:tblW w:w="9600" w:type="dxa"/>
+            <w:tblBorders>
+                <w:top w:val="single" w:sz="8" w:space="0" w:color="C5B396"/>
+                <w:left w:val="single" w:sz="8" w:space="0" w:color="C5B396"/>
+                <w:bottom w:val="single" w:sz="8" w:space="0" w:color="C5B396"/>
+                <w:right w:val="single" w:sz="8" w:space="0" w:color="C5B396"/>
+                <w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
+                <w:insideV w:val="single" w:sz="8" w:space="0" w:color="0D5C46"/>
+            </w:tblBorders>
+        </w:tblPr>
+        <w:tr>
+            <w:tc>
+                <w:tcPr>
+                    <w:tcW w:w="3200" w:type="dxa"/>
+                    <w:vAlign w:val="center"/>
+                    <w:shd w:val="clear" w:color="auto" w:fill="FAF8F3"/>
+                    <w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>
+                </w:tcPr>
+                ${p10CellXml}
+            </w:tc>
+            <w:tc>
+                <w:tcPr>
+                    <w:tcW w:w="6400" w:type="dxa"/>
+                    <w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/>
+                    <w:tcMar><w:top w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar>
+                </w:tcPr>
+                ${buildDocxParagraphXml('الدولة: ' + (payload.country || 'قرغيزستان'), { align: 'right', bold: true, size: 22, color: '0D5C46', spaceAfter: 60 })}
+                ${buildDocxParagraphXml('رقم الملف: ' + (payload.fileNumber || '—'), { align: 'right', bold: true, size: 24, color: '1E3A8A', spaceAfter: 60 })}
+                ${buildDocxParagraphXml('اسم الكافل: ' + (payload.sponsor || '—'), { align: 'right', bold: true, size: 22, color: '111827', spaceAfter: 60 })}
+                ${buildDocxParagraphXml('اسم اليتيم: ' + (payload.beneficiary || '—'), { align: 'right', bold: true, size: 22, color: '111827', spaceAfter: 60 })}
+                ${buildDocxParagraphXml('رقم الكافل: ' + (payload.beneficiary_number || '—'), { align: 'right', size: 22, color: '334155', spaceAfter: 60 })}
+                ${buildDocxParagraphXml('الرقم الداخلي: ' + (payload.internal_number || '—'), { align: 'right', size: 22, color: '334155', spaceAfter: 0 })}
+            </w:tc>
+        </w:tr>
+    </w:tbl>`;
+
+    const detailRows = [
         ['تاريخ الميلاد', payload.birth_date || ''],
         ['الجنس', payload.gender || ''],
         ['الحالة الصحية', payload.health || ''],
@@ -5474,59 +5589,99 @@ async function buildOrphanReportDocxBlob(payload){
         ['ملاحظات المشرف', payload.notes || '']
     ];
 
-    const tableXml = `<w:tbl>
+    const detailTableXml = `<w:tbl>
         <w:tblPr>
             <w:bidiVisual/>
-            <w:tblW w:w="9000" w:type="dxa"/>
+            <w:tblW w:w="9600" w:type="dxa"/>
             <w:tblBorders>
-                <w:top w:val="single" w:sz="6" w:space="0" w:color="0D5C46"/>
-                <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
-                <w:bottom w:val="single" w:sz="6" w:space="0" w:color="0D5C46"/>
-                <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:top w:val="single" w:sz="10" w:space="0" w:color="0D5C46"/>
+                <w:left w:val="single" w:sz="6" w:space="0" w:color="C5B396"/>
+                <w:bottom w:val="single" w:sz="10" w:space="0" w:color="0D5C46"/>
+                <w:right w:val="single" w:sz="6" w:space="0" w:color="C5B396"/>
                 <w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
                 <w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
             </w:tblBorders>
         </w:tblPr>
-        ${rows.map((r, i) => buildDocxFieldRowXml(r[0], r[1], i % 2 === 0 ? 'FFFFFF' : 'F8FAFC')).join('')}
+        ${detailRows.map((r, i) => buildDocxFieldRowXml(r[0], r[1], i % 2 === 0 ? 'FFFFFF' : 'FAF8F3')).join('')}
     </w:tbl>`;
 
-    const fitBox = (imgObj, maxW, maxH) => {
-        if(!imgObj) return { w: maxW, h: maxH };
-        const scale = Math.min(maxW / imgObj.w, maxH / imgObj.h);
-        return { w: Math.round(imgObj.w * scale), h: Math.round(imgObj.h * scale) };
-    };
+    const spacer = `<w:p><w:pPr><w:spacing w:before="40" w:after="60"/></w:pPr></w:p>`;
+    const pageBreak = `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
 
-    let p10Block = '';
-    if(rId10 && p10Img){
-        const sz = fitBox(p10Img, 210, 260);
-        p10Block = buildDocxParagraphXml('الصورة الشخصية', { align: 'center', bold: true, size: 24, color: '0D5C46', spaceAfter: 40 })
-            + buildDocxImageXml(rId10, nextDocPrId++, sz.w, sz.h, 'center');
+    // --- PAGE 2: PHOTOS 1 & 2 IN DECORATIVE FRAMES ---
+    let page2Xml = '';
+    if(rId1 || rId2){
+        const sz1 = fitBox(p1Img, 470, 320);
+        const sz2 = fitBox(p2Img, 470, 320);
+        page2Xml = pageBreak
+            + buildDocxParagraphXml('صور اليتيم', { align: 'center', bold: true, size: 28, color: '0D5C46', spaceAfter: 100 })
+            + (rId1 ? buildDocxFramedPhotoXml(rId1, nextDocPrId++, sz1.w, sz1.h) + spacer : '')
+            + (rId2 ? buildDocxFramedPhotoXml(rId2, nextDocPrId++, sz2.w, sz2.h) + spacer : '')
+            + buildDocxFooterBarXml();
     }
 
-    const extraPhotos = [
-        { rId: rId1, img: p1Img, title: 'الصورة 1' },
-        { rId: rId2, img: p2Img, title: 'الصورة 2' },
-        { rId: rId3, img: p3Img, title: 'الصورة 3' }
-    ].filter(x => x.rId && x.img);
+    // --- PAGE 3: PHOTO 3 + GOLD ACCENT BAR + GREEN QR VIDEO CARD + FOOTER (matching image_dec639.jpg) ---
+    let page3Xml = '';
+    if(rId3 || rIdQr || payload.link){
+        const sz3 = fitBox(p3Img, 470, 320);
+        const goldBar = `<w:tbl>
+            <w:tblPr><w:tblW w:w="9600" w:type="dxa"/></w:tblPr>
+            <w:tr><w:tc>
+                <w:tcPr>
+                    <w:tcW w:w="9600" w:type="dxa"/>
+                    <w:shd w:val="clear" w:color="auto" w:fill="C5B396"/>
+                    <w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar>
+                </w:tcPr>
+                ${buildDocxParagraphXml('', { align: 'center', size: 12, spaceAfter: 0 })}
+            </w:tc></w:tr>
+        </w:tbl>`;
 
-    let extraPhotosBlock = '';
-    if(extraPhotos.length){
-        extraPhotosBlock += buildDocxParagraphXml('صور اليتيم', { align: 'center', bold: true, size: 26, color: '0D5C46', spaceAfter: 80 });
-        for(const ep of extraPhotos){
-            const sz = fitBox(ep.img, 420, 300);
-            extraPhotosBlock += buildDocxImageXml(ep.rId, nextDocPrId++, sz.w, sz.h, 'center');
-        }
-    }
+        const qrCellXml = (rIdQr && qrImg)
+            ? buildDocxImageXml(rIdQr, nextDocPrId++, 135, 135, 'center')
+            : buildDocxParagraphXml('QR', { align: 'center', bold: true, size: 24, color: '0D5C46', spaceAfter: 0 });
 
-    let qrBlock = '';
-    if(payload.link || rIdQr){
-        qrBlock += buildDocxParagraphXml('لمشاهدة الفيديو امسح الـ QR', { align: 'center', bold: true, size: 24, color: '0D5C46', spaceAfter: 60 });
-        if(rIdQr && qrImg){
-            qrBlock += buildDocxImageXml(rIdQr, nextDocPrId++, 150, 150, 'center');
-        }
-        if(payload.link){
-            qrBlock += buildDocxParagraphXml(payload.link, { align: 'center', size: 18, color: '2563EB', ltr: true, spaceAfter: 80 });
-        }
+        const qrGreenCard = `<w:tbl>
+            <w:tblPr>
+                <w:jc w:val="center"/>
+                <w:tblW w:w="7200" w:type="dxa"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:sz="12" w:space="0" w:color="0D5C46"/>
+                    <w:left w:val="single" w:sz="12" w:space="0" w:color="0D5C46"/>
+                    <w:bottom w:val="single" w:sz="12" w:space="0" w:color="0D5C46"/>
+                    <w:right w:val="single" w:sz="12" w:space="0" w:color="0D5C46"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:w="4200" w:type="dxa"/>
+                        <w:vAlign w:val="center"/>
+                        <w:shd w:val="clear" w:color="auto" w:fill="0D5C46"/>
+                        <w:tcMar><w:top w:w="120" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar>
+                    </w:tcPr>
+                    ${buildDocxParagraphXml('🎥', { align: 'center', size: 36, color: 'FFFFFF', spaceAfter: 40 })}
+                    ${buildDocxParagraphXml('لمشاهدة الفيديو', { align: 'center', bold: true, size: 26, color: 'FFFFFF', spaceAfter: 20 })}
+                    ${buildDocxParagraphXml('امسح الـ QR', { align: 'center', bold: true, size: 24, color: 'F3E5AB', spaceAfter: 0 })}
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:w="3000" w:type="dxa"/>
+                        <w:vAlign w:val="center"/>
+                        <w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/>
+                        <w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>
+                    </w:tcPr>
+                    ${qrCellXml}
+                </w:tc>
+            </w:tr>
+        </w:tbl>`;
+
+        page3Xml = pageBreak
+            + (rId3 ? buildDocxFramedPhotoXml(rId3, nextDocPrId++, sz3.w, sz3.h) + spacer : '')
+            + goldBar
+            + spacer
+            + qrGreenCard
+            + (payload.link ? buildDocxParagraphXml(payload.link, { align: 'center', size: 16, color: '2563EB', ltr: true, spaceAfter: 80 }) : spacer)
+            + buildDocxFooterBarXml();
     }
 
     const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -5534,15 +5689,18 @@ async function buildOrphanReportDocxBlob(payload){
             xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
             xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
     <w:body>
-        ${buildDocxParagraphXml('الصفا الإنسانية — ALSAFA HUMANITY', { align: 'center', bold: true, size: 28, color: '0D5C46', spaceAfter: 40 })}
-        ${buildDocxParagraphXml('استمارة تقرير كفالة يتيم', { align: 'center', bold: true, size: 32, color: '1E3A8A', spaceAfter: 160 })}
-        ${p10Block}
-        ${tableXml}
-        ${extraPhotosBlock ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' + extraPhotosBlock : ''}
-        ${qrBlock}
+        ${page1Banner}
+        ${spacer}
+        ${topProfileGrid}
+        ${spacer}
+        ${detailTableXml}
+        ${spacer}
+        ${buildDocxFooterBarXml()}
+        ${page2Xml}
+        ${page3Xml}
         <w:sectPr>
             <w:pgSz w:w="11906" w:h="16838"/>
-            <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/>
+            <w:pgMar w:top="620" w:right="620" w:bottom="620" w:left="620"/>
             <w:bidi/>
         </w:sectPr>
     </w:body>
