@@ -7,6 +7,8 @@
 
 <!-- Excel support -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- JSZip for Word (.docx) generation -->
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <!-- PDF.js & Tesseract.js for PDF text & image OCR recognition -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -660,7 +662,8 @@ body.dark-mode .top-mode-btn:not(.active){
 }
 
 .chat-item{
-    height:78px;
+    min-height:78px;
+    height:auto;
     width:100%;
     display:flex;
     align-items:center;
@@ -796,17 +799,25 @@ body.dark-mode .top-mode-btn:not(.active){
 }
 
 .chat-name{
-    font-size:20px;
+    font-size:18px;
     font-weight:700;
-    line-height:1.15;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    line-height:1.2;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:5px;
+    min-width:0;
 }
 .chat-time{
     font-size:10px;
     color:#667781;
     white-space:nowrap;
+    flex-shrink:0;
 }
 .chat-content, .chat-body{
     min-width:0;
@@ -817,7 +828,8 @@ body.dark-mode .top-mode-btn:not(.active){
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    flex-wrap:wrap;
+    gap:3px 8px;
 }
 
 .chat-preview{
@@ -841,7 +853,8 @@ body.dark-mode .top-mode-btn:not(.active){
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    margin-left:6px;
+    margin-left:4px;
+    flex-shrink:0;
 }
 
 .chat-more-btn{
@@ -1480,6 +1493,74 @@ body.dark-mode .status-edit-field input,body.dark-mode .status-edit-field textar
 .clean-photo-card.drag-over{outline:3px dashed #00a884;transform:scale(1.03);box-shadow:0 6px 18px rgba(0,168,132,.25);}
 .clean-photo-card.dragging{opacity:.5;}
 @media(max-width:960px){.status-split-workspace.is-editing{grid-template-columns:1fr;}.status-split-workspace.is-editing .status-old-pdf-pane{position:static;}}
+.excel-sheet-container{width:100%;max-width:100%;background:#fff;border-radius:12px;border:1px solid #d1d5db;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;overflow:hidden;}
+.excel-sheet-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;}
+.excel-sheet-topbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.excel-sheet-topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.excel-save-badge{font-size:12px;font-weight:700;padding:5px 10px;border-radius:16px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;}
+.excel-sheet-scroll{width:100%;max-height:calc(100vh - 220px);overflow-x:auto;overflow-y:auto;position:relative;background:#fff;}
+.app-shell.status-fullscreen .excel-sheet-scroll{max-height:calc(100vh - 150px);}
+.excel-grid-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px;}
+.excel-grid-table th{position:sticky;top:0;z-index:2;background:#f1f5f9;color:#1e293b;font-weight:700;border:1px solid #cbd5e1;padding:8px 10px;text-align:left;white-space:nowrap;}
+.excel-grid-table td{border:1px solid #e2e8f0;padding:0;min-width:130px;max-width:260px;background:#fff;}
+.excel-grid-table td.excel-row-num{min-width:44px;width:44px;text-align:center;background:#f8fafc;color:#64748b;font-weight:700;padding:6px 8px;position:sticky;left:0;z-index:1;}
+.excel-grid-table th.excel-row-num-th{min-width:44px;width:44px;text-align:center;position:sticky;left:0;z-index:3;}
+.excel-cell-input{width:100%;min-width:130px;border:0;outline:none;padding:7px 9px;font-size:13px;background:transparent;color:#111827;font-family:inherit;}
+.excel-cell-input:focus{background:#eff6ff;box-shadow:inset 0 0 0 2px #2563eb;}
+.row-munaffaz-btn{border:0;border-radius:12px;padding:4px 8px;background:#f59e0b;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.row-munaffaz-btn:hover{background:#d97706;}
+.pdf-maker-back-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;direction:ltr;}
+.pdf-maker-back-btn{border:0;border-radius:20px;padding:8px 16px;background:#e2e8f0;color:#111827;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.pdf-maker-back-btn:hover{background:#cbd5e1;}
+body.dark-mode .excel-sheet-container,body.dark-mode .excel-sheet-scroll,body.dark-mode .excel-grid-table td{background:#202c33;border-color:#33434d;}
+body.dark-mode .excel-sheet-topbar,body.dark-mode .excel-grid-table th,body.dark-mode .excel-grid-table td.excel-row-num{background:#2a3942;color:#e9edef;border-color:#43535c;}
+body.dark-mode .excel-cell-input{color:#e9edef;}
+body.dark-mode .excel-cell-input:focus{background:#111b21;}
+.chat-sponsor-name{margin-top:2px;font-size:15px;font-weight:700;color:#111b21;line-height:1.25;white-space:normal;word-break:break-word;}
+body.dark-mode .chat-sponsor-name{color:#e9edef;}
+.excel-search-inline{height:34px;min-width:190px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;font-size:13px;background:#fff;color:#111827;outline:none;}
+.excel-search-inline:focus{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe;}
+.excel-row-del-btn{border:0;background:transparent;color:#dc2626;font-size:15px;cursor:pointer;padding:2px 5px;border-radius:6px;}
+.excel-row-del-btn:hover{background:#fee2e2;}
+.excel-th-inner{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.excel-col-filter-btn{border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:5px;padding:1px 6px;font-size:11px;cursor:pointer;line-height:1.4;}
+.excel-col-filter-btn:hover{background:#e2e8f0;}
+.excel-col-filter-btn.active{background:#2563eb;color:#fff;border-color:#2563eb;}
+.excel-filter-popover{position:fixed;z-index:25000;width:240px;max-height:320px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:none;flex-direction:column;overflow:hidden;}
+.excel-filter-popover.show{display:flex;}
+.excel-filter-pop-head{padding:8px;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px;background:#f8fafc;}
+.excel-filter-pop-head input{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;outline:none;}
+.excel-filter-pop-list{flex:1;overflow-y:auto;max-height:200px;padding:4px 0;}
+.excel-filter-pop-item{display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:12px;cursor:pointer;color:#111827;}
+.excel-filter-pop-item:hover{background:#f1f5f9;}
+.excel-filter-pop-actions{padding:7px 8px;border-top:1px solid #e2e8f0;display:flex;gap:6px;background:#f8fafc;}
+.excel-filter-pop-actions button{flex:1;border:0;border-radius:6px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;}
+body.dark-mode .excel-search-inline,body.dark-mode .excel-filter-popover,body.dark-mode .excel-filter-pop-head,body.dark-mode .excel-filter-pop-actions{background:#202c33;color:#e9edef;border-color:#43535c;}
+body.dark-mode .excel-filter-pop-item{color:#e9edef;}
+body.dark-mode .excel-filter-pop-item:hover{background:#2a3942;}
+body.dark-mode .excel-col-filter-btn{background:#202c33;color:#aebac1;border-color:#43535c;}
+.pdf-side-layout{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(380px,1.5fr) minmax(250px,0.85fr);gap:16px;align-items:start;}
+.pdf-side-layout .clean-pdf-frame{max-width:100%;height:74vh;min-height:540px;}
+.pdf-side-panel{position:sticky;top:10px;display:flex;flex-direction:column;gap:12px;}
+.pdf-link-side-card{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:10px;direction:ltr;}
+.pdf-link-side-card h4{margin:0;font-size:14px;color:#1e3a8a;}
+.pdf-link-side-url{font-size:12px;word-break:break-all;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;color:#334155;}
+.pdf-link-copy-big{width:100%;border:0;border-radius:10px;padding:11px 14px;background:#00a884;color:#fff;font-size:14px;font-weight:700;cursor:pointer;}
+.pdf-link-copy-big:hover{background:#008f72;}
+body.dark-mode .pdf-link-side-card{background:#202c33;border-color:#33434d;}
+body.dark-mode .pdf-link-side-card h4{color:#53bdeb;}
+body.dark-mode .pdf-link-side-url{background:#2a3942;border-color:#43535c;color:#e9edef;}
+.row-copy-btn{width:30px;height:30px;min-width:30px;border:0;border-radius:50%;background:transparent;color:#475569;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:all .15s ease;}
+.row-copy-btn:hover{background:#e2e8f0;color:#0f172a;transform:scale(1.05);}
+body.dark-mode .row-copy-btn{color:#aebac1;}
+body.dark-mode .row-copy-btn:hover{background:#2a3942;color:#fff;}
+.chat-child-brown{color:#8B4513;font-weight:600;margin-left:6px;}
+body.dark-mode .chat-child-brown{color:#d99b66;}
+
+@media(max-width:900px){.pdf-side-layout{grid-template-columns:1fr;}.pdf-side-panel{position:static;}}
+
+
+
 
 </style>
 </head>
@@ -1515,7 +1596,7 @@ body.dark-mode .status-edit-field input,body.dark-mode .status-edit-field textar
 
             <!-- SEARCH -->
             <div class="search-area" style="display:flex;gap:8px;align-items:center;">
-                <input id="searchInput" class="search-box" type="text" placeholder="🔎 Файл номерин издөө..." oninput="renderChatList()">
+                <input id="searchInput" class="search-box" type="text" placeholder="🔎 Файл номерин издөө..." oninput="renderChatList();if(fileFilter==='excel')openExcelSpreadsheetView(true);">
                 <button id="bulkAddBtn" class="bulk-add-btn" type="button" title="Номер кошуу" onclick="openBulkAdd()" style="display:none">＋</button>
             </div>
 
@@ -1528,7 +1609,10 @@ body.dark-mode .status-edit-field input,body.dark-mode .status-edit-field textar
                 <button class="filter-btn" data-filter="no_pdf" onclick="setFileFilter('no_pdf')">нету пдф<small id="filterNoPdfCount">0</small></button>
                 <button class="filter-btn" data-filter="no_photo" onclick="setFileFilter('no_photo')">нету фото<small id="filterNoPhotoCount">0</small></button>
                 <button class="filter-btn" data-filter="no_video" onclick="setFileFilter('no_video')">нету видео<small id="filterNoVideoCount">0</small></button>
+                <button class="filter-btn" data-filter="finished" onclick="setFileFilter('finished')">Бүткөндөр<small id="filterFinishedCount">0</small></button>
                 <button class="filter-btn" data-filter="pdf_new" onclick="setFileFilter('pdf_new')"><span id="filterPdfNewLabel">PDF 2027</span><small id="filterPdfNewCount">0</small></button>
+                <button class="filter-btn" data-filter="munaffaz" onclick="setFileFilter('munaffaz')">Мунаффаз<small id="filterMunaffazCount">0</small></button>
+                <button class="filter-btn" data-filter="pdf_maker" onclick="setFileFilter('pdf_maker')">PDF даярдоо</button>
             </div>
 
             <div id="bulkInlineAdd" class="bulk-inline-add" style="display:none;padding:0 12px;">
@@ -1587,6 +1671,9 @@ body.dark-mode .status-edit-field input,body.dark-mode .status-edit-field textar
 ======================================================= -->
 <div id="pdfSectionWrapper">
   <div class="container">
+    <div class="pdf-maker-back-bar">
+        <button type="button" class="pdf-maker-back-btn" onclick="exitPdfMakerToQr()">← Артка</button>
+    </div>
     <div class="title-row">
         <h1>استمارة تقرير اليتيم</h1>
         <div class="excel-tools" title="Excel маалымат базасы">
@@ -1742,7 +1829,10 @@ body.dark-mode .status-edit-field input,body.dark-mode .status-edit-field textar
             </div>
         </div>
 
-        <button type="submit" class="btn" id="submitBtn">إنشاء ملف PDF (PDF даярдоо)</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;">
+            <button type="submit" class="btn" id="submitBtn" style="margin-top:0;">إنشاء ملف PDF (PDF даярдоо)</button>
+            <button type="button" class="btn" id="submitWordBtn" style="margin-top:0;background:#0f766e;" onclick="generateFormWord()">📝 إنشاء ملف Word (Word даярдоо)</button>
+        </div>
         <div id="status" class="status"></div>
     </form>
 
@@ -1975,16 +2065,12 @@ if (window.pdfjsLib) {
 function switchAppMode(mode){
     const qrWrap=document.getElementById('qrSectionWrapper');
     const pdfWrap=document.getElementById('pdfSectionWrapper');
-    const btnPdf=document.getElementById('btnModePdf');
-    const btnQr=document.getElementById('btnModeQr');
     const plusChooser=document.getElementById('plusMediaChooser');
     if(plusChooser) plusChooser.classList.remove('show');
 
     if(mode==='pdf'){
         if(qrWrap) qrWrap.style.display='none';
         if(pdfWrap) pdfWrap.style.display='block';
-        if(btnPdf) btnPdf.classList.add('active');
-        if(btnQr) btnQr.classList.remove('active');
         localStorage.setItem('takrir_ui_mode','pdf');
         const numInput=document.getElementById('fileNumber');
         if(numInput && numInput.value.trim()){
@@ -1993,11 +2079,19 @@ function switchAppMode(mode){
     }else{
         if(pdfWrap) pdfWrap.style.display='none';
         if(qrWrap) qrWrap.style.display='flex';
-        if(btnQr) btnQr.classList.add('active');
-        if(btnPdf) btnPdf.classList.remove('active');
         localStorage.setItem('takrir_ui_mode','qr');
         if(typeof renderChatList==='function') renderChatList();
     }
+}
+
+function exitPdfMakerToQr(){
+    const prev = (window.__prevFileFilterBeforePdfMaker && window.__prevFileFilterBeforePdfMaker !== 'pdf_maker')
+        ? window.__prevFileFilterBeforePdfMaker
+        : 'all';
+    fileFilter = prev;
+    localStorage.setItem('takrir_filter', prev);
+    switchAppMode('qr');
+    syncPlusChooserButtonsForFilter();
 }
 
 /* =========================================================
@@ -2188,6 +2282,7 @@ async function preloadAllPdfsFromIDB(){
         rows.forEach(r => {
             if(r && r.id) window.__takrirPdfCache.set(r.id, r);
         });
+        if(typeof syncAllPdf2027ToExcel === 'function') syncAllPdf2027ToExcel(false);
         if(typeof renderChatList === 'function') renderChatList();
     }catch(e){}
 }
@@ -2246,25 +2341,31 @@ function parseArabicReportFields(rawText){
         else if(/(?:^|[\s:：])ذكر(?:$|[\s،,.\n])/m.test(joined)) gender = 'ذكر';
     }
 
-    // 2. تاريخ الميلاد (ДД.ММ.ГГГГ)
+    // 2. تاريخ الميلاد (ДД.ММ.ГГГГ) — 4 орундуу жыл биринчи текшерилет (мисалы 2012/05/31 -> 31.05.2012)
     const formatFoundDate = (d, m, y) => {
-        let yy = Number(y);
+        let dd = Number(d), mm = Number(m), yy = Number(y);
         if(yy < 100) yy += (yy >= 50 ? 1900 : 2000);
-        return `${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${yy}`;
+        if(mm > 12 && dd <= 12){ const tmp = dd; dd = mm; mm = tmp; }
+        return `${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.${yy}`;
     };
-    const birthLine = lines.find(l => /(?:تاريخ\s*الميلاد|الميلاد)/.test(l)) || '';
-    let dm = birthLine.match(/(\d{1,2})\s*[./\-]\s*(\d{1,2})\s*[./\-]\s*(\d{2,4})/);
-    if(dm){
-        birth_date = formatFoundDate(dm[1], dm[2], dm[3]);
-    } else {
-        dm = birthLine.match(/(\d{4})\s*[./\-]\s*(\d{1,2})\s*[./\-]\s*(\d{1,2})/);
-        if(dm) birth_date = formatFoundDate(dm[3], dm[2], dm[1]);
+    const extractDateFromStr = (str) => {
+        if(!str) return '';
+        let m4First = str.match(/(?:^|[^\d])((?:19|20)\d{2})\s*[./\-,،]\s*(\d{1,2})\s*[./\-,،]\s*(\d{1,2})(?:$|[^\d])/);
+        if(m4First) return formatFoundDate(m4First[3], m4First[2], m4First[1]);
+        let m4Last = str.match(/(?:^|[^\d])(\d{1,2})\s*[./\-,،]\s*(\d{1,2})\s*[./\-,،]\s*((?:19|20)\d{2})(?:$|[^\d])/);
+        if(m4Last) return formatFoundDate(m4Last[1], m4Last[2], m4Last[3]);
+        let m2Last = str.match(/(?:^|[^\d])(\d{1,2})\s*[./\-,،]\s*(\d{1,2})\s*[./\-,،]\s*(\d{2})(?:$|[^\d])/);
+        if(m2Last) return formatFoundDate(m2Last[1], m2Last[2], m2Last[3]);
+        return '';
+    };
+    const birthIdx = lines.findIndex(l => /(?:تاريخ\s*الميلاد|الميلاد)/.test(l));
+    if(birthIdx >= 0){
+        birth_date = extractDateFromStr(lines[birthIdx])
+                  || (lines[birthIdx+1] ? extractDateFromStr(lines[birthIdx+1]) : '')
+                  || (lines[birthIdx-1] ? extractDateFromStr(lines[birthIdx-1]) : '');
     }
     if(!birth_date){
-        const allDates = [...joined.matchAll(/(\d{1,2})\s*[./\-]\s*(\d{1,2})\s*[./\-]\s*(199\d|20[0-2]\d)/g)];
-        if(allDates.length){
-            birth_date = formatFoundDate(allDates[0][1], allDates[0][2], allDates[0][3]);
-        }
+        birth_date = extractDateFromStr(joined);
     }
 
     // 3. الحالة الصحية (جيدة же башка жазуу)
@@ -2366,7 +2467,7 @@ function parseArabicReportFields(rawText){
         }
     }
 
-    return { gender, health, class_raw, birth_date, future_wish, parserVersion: 4 };
+    return { gender, health, class_raw, birth_date, future_wish, parserVersion: 5 };
 }
 
 function advanceClassForNewYear(classRaw){
@@ -2455,7 +2556,7 @@ async function extractFieldsFromPdfArrayBuffer(arrayBuffer, onProgress, options 
     const allFoundInText = !!(parsed.gender && parsed.health && parsed.class_raw && parsed.birth_date && (skipFutureWish || parsed.future_wish));
     if(allFoundInText){
         if(onProgress) onProgress(100, 'Тексттен таанылды');
-        return { ...parsed, source: 'text', parserVersion: 4 };
+        return { ...parsed, source: 'text', parserVersion: 5 };
     }
 
     // 2-кадам: Canvasка тартып OCR (Tesseract) жүргүзүү
@@ -2563,7 +2664,7 @@ async function extractFieldsFromPdfArrayBuffer(arrayBuffer, onProgress, options 
 
     try{ await worker.setParameters({ tessedit_pageseg_mode: '3' }); }catch(e){}
     if(onProgress) onProgress(100, 'Даяр');
-    return { ...parsed, source: 'ocr', parserVersion: 4 };
+    return { ...parsed, source: 'ocr', parserVersion: 5 };
 }
 
 /* =========================================================
@@ -2830,54 +2931,36 @@ function ensureDriveToken(forceRefresh=false){
             reject(new Error("GOOGLE_CLIENT_ID толтурулган эмес."));
             return;
         }
-        let settled=false;
-        const timer=setTimeout(function(){
-            if(!settled){
-                settled=true;
-                reject(new Error("Google Drive уруксаты кечигип кетти же терезе бөгөттөлдү."));
-            }
-        },25000);
-        function finishResolve(tok){
-            if(settled) return;
-            settled=true;
-            clearTimeout(timer);
-            resolve(tok);
-        }
-        function finishReject(err){
-            if(settled) return;
-            settled=true;
-            clearTimeout(timer);
-            reject(err);
-        }
         loadGoogleIdentityServices(function(){
             try{
-                const onSuccess=function(response){
-                    if(response?.access_token){
-                        driveAccessToken=response.access_token;
-                        finishResolve(driveAccessToken);
-                    }else{
-                        driveAccessToken=null;
-                        finishReject(new Error(response?.error_description||response?.error||"Google Drive уруксаты алынган жок."));
-                    }
-                };
-                const onError=function(err){
-                    driveAccessToken=null;
-                    finishReject(new Error(err?.message||err?.type||"Google Drive терезеси жабылды же бөгөттөлдү."));
-                };
                 if(!tokenClient){
                     tokenClient=google.accounts.oauth2.initTokenClient({
                         client_id:GOOGLE_CLIENT_ID,
                         scope:DRIVE_SCOPE,
                         include_granted_scopes:true,
-                        callback:onSuccess,
-                        error_callback:onError
+                        callback:function(response){
+                            if(response?.access_token){
+                                driveAccessToken=response.access_token;
+                                resolve(driveAccessToken);
+                            }else{
+                                driveAccessToken=null;
+                                reject(new Error(response?.error_description||response?.error||"Google Drive уруксаты алынган жок."));
+                            }
+                        }
                     });
                 }else{
-                    tokenClient.callback=onSuccess;
-                    tokenClient.error_callback=onError;
+                    tokenClient.callback=function(response){
+                        if(response?.access_token){
+                            driveAccessToken=response.access_token;
+                            resolve(driveAccessToken);
+                        }else{
+                            driveAccessToken=null;
+                            reject(new Error(response?.error_description||response?.error||"Google Drive уруксаты алынган жок."));
+                        }
+                    };
                 }
                 tokenClient.requestAccessToken({prompt:forceRefresh?"consent":""});
-            }catch(e){finishReject(e);}
+            }catch(e){reject(e);}
         });
     });
 }
@@ -2902,7 +2985,7 @@ function syncPlusChooserButtonsForFilter(){
     const btnPdf=document.getElementById("chooserBtnPdf");
     const btnFolder=document.getElementById("chooserBtnFolder");
     const plusBtn=document.getElementById("floatingPlus");
-    if(fileFilter==="pdf_new" || fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video" || fileFilter==="excel"){
+    if(fileFilter==="pdf_new" || fileFilter==="finished" || fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video" || fileFilter==="excel" || fileFilter==="munaffaz" || fileFilter==="pdf_maker"){
         if(plusBtn) plusBtn.style.display="none";
         closePlusMediaChooser();
         return;
@@ -3745,30 +3828,385 @@ function getStatusExcludedSet(){
 function saveStatusExcludedSet(setObj){
     localStorage.setItem(statusExcludedStorageKey(), JSON.stringify(Array.from(setObj)));
 }
+
+function munaffazStorageKey(){
+    const u=(currentUser?.sub||currentUser?.email||"guest");
+    const c=encodeURIComponent(window.takrirActiveCurator||"");
+    return "takrir_munaffaz_"+u+"_"+takrirYear+"_c_"+c;
+}
+function getMunaffazSet(){
+    try{ return new Set(JSON.parse(localStorage.getItem(munaffazStorageKey())||"[]").map(String)); }
+    catch(e){ return new Set(); }
+}
+function saveMunaffazSet(setObj){
+    localStorage.setItem(munaffazStorageKey(), JSON.stringify(Array.from(setObj)));
+}
+
+function readItemsStorageKey(){
+    const u=(currentUser?.sub||currentUser?.email||"guest");
+    const c=encodeURIComponent(window.takrirActiveCurator||"");
+    return "takrir_read_items_"+u+"_"+takrirYear+"_c_"+c;
+}
+function getReadItemsSet(){
+    try{ return new Set(JSON.parse(localStorage.getItem(readItemsStorageKey())||"[]").map(String)); }
+    catch(e){ return new Set(); }
+}
+function saveReadItemsSet(setObj){
+    localStorage.setItem(readItemsStorageKey(), JSON.stringify(Array.from(setObj)));
+}
+function markItemAsRead(tab, key){
+    const k = String(key||"").trim();
+    if(!k || !tab) return;
+    const rSet = getReadItemsSet();
+    const token = tab + ":" + k;
+    if(!rSet.has(token)){
+        rSet.add(token);
+        saveReadItemsSet(rSet);
+    }
+}
+function markSelectedAsReadInTab(){
+    const rSet = getReadItemsSet();
+    let count = 0;
+    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf"){
+        if(!selectedStatusNumbers.size) return;
+        selectedStatusNumbers.forEach(n=>{
+            const token = fileFilter + ":" + String(n).trim();
+            if(!rSet.has(token)) count++;
+            rSet.add(token);
+        });
+        saveReadItemsSet(rSet);
+        selectedStatusNumbers.clear();
+    }else if(fileFilter==="pdf_new" || fileFilter==="finished"){
+        if(!selectedPdfIds.size) return;
+        selectedPdfIds.forEach(id=>{
+            const rec = window.__takrirPdfCache.get(String(id));
+            const fn = String(rec?.fileNumber || "").trim();
+            if(fn){
+                const token = fileFilter + ":" + fn;
+                if(!rSet.has(token)) count++;
+                rSet.add(token);
+            }
+        });
+        saveReadItemsSet(rSet);
+        selectedPdfIds.clear();
+    }else{
+        return;
+    }
+    document.getElementById("selectionBar")?.remove();
+    renderChatList();
+    showToast(`✓ ${count || 'Тандалгандар'} окулду деп белгиленди`);
+}
+
+function markSelectedAsUnreadInTab(){
+    const rSet = getReadItemsSet();
+    let count = 0;
+    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf"){
+        if(!selectedStatusNumbers.size) return;
+        selectedStatusNumbers.forEach(n=>{
+            const token = fileFilter + ":" + String(n).trim();
+            if(rSet.has(token)){
+                rSet.delete(token);
+                count++;
+            }
+        });
+        saveReadItemsSet(rSet);
+        selectedStatusNumbers.clear();
+    }else if(fileFilter==="pdf_new" || fileFilter==="finished"){
+        if(!selectedPdfIds.size) return;
+        selectedPdfIds.forEach(id=>{
+            const rec = window.__takrirPdfCache.get(String(id));
+            const fn = String(rec?.fileNumber || "").trim();
+            if(fn){
+                const token = fileFilter + ":" + fn;
+                if(rSet.has(token)){
+                    rSet.delete(token);
+                    count++;
+                }
+            }
+        });
+        saveReadItemsSet(rSet);
+        selectedPdfIds.clear();
+    }else{
+        return;
+    }
+    document.getElementById("selectionBar")?.remove();
+    renderChatList();
+    showToast(`● ${count || 'Тандалгандар'} окулбаганга өткөрүлдү`);
+}
+
+async function syncAllPdf2027ToExcel(showNotify = false){
+    const pdf2027List = getPdfRecordsForYear(takrirYear).filter(r => r.stage !== 'finished');
+    if(!pdf2027List.length){
+        if(showNotify) showToast(`ℹ️ PDF ${takrirYear} тизмеси бош`);
+        return 0;
+    }
+
+    const rows = getStoredExcelRows();
+    const rowIndexByFn = new Map();
+    rows.forEach((r, idx) => {
+        const n = getExcelField(r, 'file_number');
+        if(n && !rowIndexByFn.has(n)) rowIndexByFn.set(n, idx);
+    });
+
+    const defaultHeaders = {
+        file_number: 'رقم الملف',
+        sponsor: 'اسم الكافل',
+        beneficiary: 'اسم اليتيم',
+        beneficiary_number: 'رقم الكافل',
+        internal_number: 'الرقم الداخلي',
+        birth_date: 'تاريخ الميلاد',
+        gender: 'الجنس',
+        health: 'الحالة الصحية',
+        class_name: 'الصف',
+        future_wish: 'أمنية المستقبل',
+        impact: 'أثر الكفالة',
+        notes: 'ملاحظات المشرف',
+        link: 'الرابط'
+    };
+
+    const applyFieldsToRows = (fn, fieldsObj) => {
+        const idx = rowIndexByFn.has(fn) ? rowIndexByFn.get(fn) : -1;
+        let row = idx >= 0 ? { ...rows[idx] } : {};
+        const setF = (k, v) => {
+            const col = findColumn(row, k) || defaultHeaders[k];
+            row[col] = v;
+        };
+        setF('file_number', fn);
+        Object.keys(fieldsObj).forEach(k => {
+            if(defaultHeaders[k]) setF(k, fieldsObj[k] ?? '');
+        });
+        if(idx >= 0){
+            rows[idx] = row;
+        }else{
+            rows.unshift(row);
+            rowIndexByFn.clear();
+            rows.forEach((r, i) => {
+                const n = getExcelField(r, 'file_number');
+                if(n && !rowIndexByFn.has(n)) rowIndexByFn.set(n, i);
+            });
+        }
+    };
+
+    const needExtract = [];
+    let syncedCount = 0;
+
+    for(const rec of pdf2027List){
+        const fn = String(rec.fileNumber || '').trim();
+        if(!fn) continue;
+        const ext = rec.extracted || null;
+        const manual = typeof getManualEditForNumber === 'function' ? getManualEditForNumber(fn) : null;
+
+        if(!ext && !manual && rec.blob){
+            needExtract.push(rec);
+        }
+
+        const fields = {};
+        const gender = (manual && manual.gender !== undefined) ? manual.gender : (ext?.gender || '');
+        const health = (manual && manual.health !== undefined) ? manual.health : (ext?.health || '');
+        const classVal = (manual && manual.class_name !== undefined) ? manual.class_name : (ext?.saved_class_name || ext?.class_raw || '');
+        const birth = (manual && manual.birth_date !== undefined) ? manual.birth_date : (ext?.birth_date || '');
+        const wish = (manual && manual.future_wish !== undefined) ? manual.future_wish : (ext?.future_wish || '');
+        const linkVal = (manual && manual.link !== undefined) ? manual.link : (rec.videoLink || '');
+
+        if(gender !== '') fields.gender = gender;
+        if(health !== '') fields.health = health;
+        if(classVal !== '') fields.class_name = classVal;
+        if(birth !== '') fields.birth_date = birth;
+        if(wish !== '') fields.future_wish = wish;
+        if(linkVal !== '') fields.link = linkVal;
+        if(rec.personName) fields.beneficiary = rec.personName;
+
+        if(Object.keys(fields).length){
+            applyFieldsToRows(fn, fields);
+            syncedCount++;
+        }
+    }
+
+    localStorage.setItem(EXCEL_STORAGE_KEY, JSON.stringify(rows));
+    const excelStatusEl = document.getElementById('excelStatus');
+    if(excelStatusEl) excelStatusEl.textContent = rows.length ? `Excel базасында ${rows.length} жазуу бар.` : 'Excel базасы жүктөлгөн эмес.';
+    const excelCnt = document.getElementById('filterExcelCount');
+    if(excelCnt) excelCnt.textContent = rows.length;
+
+    if(showNotify){
+        showToast(`✅ PDF ${takrirYear}: ${syncedCount} / ${pdf2027List.length} маалымат Excelге түштү`);
+    }
+
+    if(needExtract.length){
+        for(const rec of needExtract){
+            try{
+                const buf = await rec.blob.arrayBuffer();
+                const ext = await extractFieldsFromPdfArrayBuffer(buf, null, { skipFutureWish: false });
+                const updatedRec = { ...rec, extracted: ext };
+                await idbPutPdfRecord(updatedRec);
+                syncPdfRecordFieldsToExcel(updatedRec);
+            }catch(e){}
+        }
+        if(fileFilter === 'excel') openExcelSpreadsheetView(true);
+    }
+    return syncedCount;
+}
+
+function syncPdfRecordFieldsToExcel(rec){
+    if(!rec || !rec.fileNumber) return;
+    const fn = String(rec.fileNumber).trim();
+    const ext = rec.extracted || {};
+    const manual = typeof getManualEditForNumber === 'function' ? getManualEditForNumber(fn) : null;
+    const fields = {};
+    const gender = (manual && manual.gender !== undefined) ? manual.gender : ext.gender;
+    const health = (manual && manual.health !== undefined) ? manual.health : ext.health;
+    const classVal = (manual && manual.class_name !== undefined) ? manual.class_name : (ext.saved_class_name || ext.class_raw);
+    const birth = (manual && manual.birth_date !== undefined) ? manual.birth_date : ext.birth_date;
+    const wish = (manual && manual.future_wish !== undefined) ? manual.future_wish : ext.future_wish;
+    const linkVal = (manual && manual.link !== undefined) ? manual.link : rec.videoLink;
+
+    if(gender !== undefined && gender !== '') fields.gender = gender;
+    if(health !== undefined && health !== '') fields.health = health;
+    if(classVal !== undefined && classVal !== '') fields.class_name = classVal;
+    if(birth !== undefined && birth !== '') fields.birth_date = birth;
+    if(wish !== undefined && wish !== '') fields.future_wish = wish;
+    if(linkVal !== undefined && linkVal !== '') fields.link = linkVal;
+    if(rec.personName) fields.beneficiary = rec.personName;
+
+    if(Object.keys(fields).length){
+        upsertExcelRowFields(fn, fields);
+    }
+}
+
+async function movePdfRecordToStage(id, targetStage){
+    const rec = window.__takrirPdfCache.get(String(id));
+    if(!rec) return;
+    const updatedRec = { ...rec, stage: targetStage, updatedTs: Date.now() };
+    await idbPutPdfRecord(updatedRec);
+    if(targetStage === 'pdf_new'){
+        syncPdfRecordFieldsToExcel(updatedRec);
+    }
+    selectedPdfIds.delete(String(id));
+    if(currentFileId === "pdf-rec-" + rec.id) showWelcome();
+    renderChatList();
+    renderSelectionBar();
+    showToast(targetStage === 'pdf_new'
+        ? `✅ ${rec.fileNumber} → PDF ${takrirYear} бөлүмүнө өттү (Excel жаңыртылды)`
+        : `↩️ ${rec.fileNumber} → Бүткөндөр бөлүмүнө өттү`);
+}
+
+async function moveSelectedPdfStage(targetStage){
+    if(!selectedPdfIds.size) return;
+    const ids = [...selectedPdfIds];
+    let count = 0;
+    for(const id of ids){
+        const rec = window.__takrirPdfCache.get(String(id));
+        if(rec){
+            const updatedRec = { ...rec, stage: targetStage, updatedTs: Date.now() };
+            await idbPutPdfRecord(updatedRec);
+            if(targetStage === 'pdf_new'){
+                syncPdfRecordFieldsToExcel(updatedRec);
+            }
+            if(currentFileId === "pdf-rec-" + rec.id) showWelcome();
+            count++;
+        }
+    }
+    selectedPdfIds.clear();
+    document.getElementById("selectionBar")?.remove();
+    renderChatList();
+    showToast(targetStage === 'pdf_new'
+        ? `✅ ${count} файл → PDF ${takrirYear} бөлүмүнө өттү (Excel жаңыртылды)`
+        : `↩️ ${count} файл → Бүткөндөр бөлүмүнө өттү`);
+}
+
+function manualEditsStorageKey(){
+    const u=(currentUser?.sub||currentUser?.email||"guest");
+    return "takrir_manual_edits_"+u+"_"+takrirYear;
+}
+function getManualEditMap(){
+    try{ return JSON.parse(localStorage.getItem(manualEditsStorageKey())||"{}") || {}; }
+    catch(e){ return {}; }
+}
+function getManualEditForNumber(fn){
+    const k = String(fn||"").trim();
+    if(!k) return null;
+    const map = getManualEditMap();
+    return map[k] || null;
+}
+function saveManualEditForNumber(fn, obj){
+    const k = String(fn||"").trim();
+    if(!k) return;
+    const map = getManualEditMap();
+    map[k] = { ...obj, updatedAt: Date.now() };
+    localStorage.setItem(manualEditsStorageKey(), JSON.stringify(map));
+}
+function moveToMunaffaz(fileNumber){
+    const key=String(fileNumber||"").trim();
+    if(!key) return;
+    const mSet=getMunaffazSet();
+    mSet.add(key);
+    saveMunaffazSet(mSet);
+    selectedStatusNumbers.delete(key);
+    if(currentFileId==="status-detail-"+key) showWelcome();
+    renderChatList();
+    renderSelectionBar();
+    showToast("📌 "+key+" «Мунаффаз» бөлүмүнө өттү");
+}
+function restoreFromMunaffaz(fileNumber){
+    const key=String(fileNumber||"").trim();
+    if(!key) return;
+    const mSet=getMunaffazSet();
+    mSet.delete(key);
+    saveMunaffazSet(mSet);
+    selectedStatusNumbers.delete(key);
+    if(currentFileId==="status-detail-"+key) showWelcome();
+    renderChatList();
+    renderSelectionBar();
+    showToast("↩️ "+key+" Мунаффаздан кайтарылды");
+}
+function moveSelectedToMunaffaz(){
+    if(!selectedStatusNumbers.size) return;
+    const mSet=getMunaffazSet();
+    const count=selectedStatusNumbers.size;
+    selectedStatusNumbers.forEach(n=>{
+        const key=String(n).trim();
+        if(key){
+            mSet.add(key);
+            if(currentFileId==="status-detail-"+key) showWelcome();
+        }
+    });
+    saveMunaffazSet(mSet);
+    selectedStatusNumbers.clear();
+    document.getElementById("selectionBar")?.remove();
+    renderChatList();
+    showToast("📌 "+count+" номер «Мунаффаз» бөлүмүнө өттү");
+}
 let longPressTimer=null;
 let selectionMode=false;
 
 function getVisibleIdsInCurrentTab(){
     const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
+    const munSet=getMunaffazSet();
     if(fileFilter==="import"){
         const newPdfSet=getNewPdfNumberSet();
-        return getBulkNumbers().map(n=>String(n).trim()).filter(n=>n && !newPdfSet.has(n) && (!q || n.toLowerCase().includes(q)));
+        return getBulkNumbers().map(n=>String(n).trim()).filter(n=>n && !newPdfSet.has(n) && !munSet.has(n) && (!q || n.toLowerCase().includes(q)));
     }
     if(fileFilter==="pdf_old"){
         return getPdfRecordsForYear(takrirYear - 1)
-            .filter(r=>!q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q))
+            .filter(r=>!munSet.has(String(r.fileNumber||'').trim()) && (!q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q)))
+            .map(r=>String(r.id));
+    }
+    if(fileFilter==="finished"){
+        return getPdfRecordsForYear(takrirYear)
+            .filter(r=>r.stage==='finished' && (!q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q)))
             .map(r=>String(r.id));
     }
     if(fileFilter==="pdf_new"){
         return getPdfRecordsForYear(takrirYear)
-            .filter(r=>!q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q))
+            .filter(r=>r.stage!=='finished' && (!q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q)))
             .map(r=>String(r.id));
     }
-    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video"){
-        const { readyList, noPdfList, noPhotoList, noVideoList } = getPdfStatusLists();
+    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video" || fileFilter==="munaffaz"){
+        const { readyList, noPdfList, noPhotoList, noVideoList, munaffazList } = getPdfStatusLists();
         const sourceRows = fileFilter==="ready_pdf" ? readyList
             : (fileFilter==="no_pdf" ? noPdfList
-            : (fileFilter==="no_photo" ? noPhotoList : noVideoList));
+            : (fileFilter==="no_photo" ? noPhotoList
+            : (fileFilter==="no_video" ? noVideoList : munaffazList)));
         return sourceRows.filter(item=>{
             if(!q) return true;
             const fn=String(item.fileNumber||'').toLowerCase();
@@ -3784,7 +4222,7 @@ function selectAllInCurrentTab(){
     if(!ids.length) return;
     if(fileFilter==="import"){
         selectedImportNumbers=new Set(ids);
-    }else if(fileFilter==="pdf_old" || fileFilter==="pdf_new"){
+    }else if(fileFilter==="pdf_old" || fileFilter==="finished" || fileFilter==="pdf_new"){
         selectedPdfIds=new Set(ids);
     }else if(fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video"){
         selectedStatusNumbers=new Set(ids);
@@ -3819,9 +4257,15 @@ function toggleStatusNumberSelection(num){
 function deleteSingleStatusNumber(num){
     const key=String(num||"").trim();
     if(!key) return;
-    const ex=getStatusExcludedSet();
-    ex.add(key);
-    saveStatusExcludedSet(ex);
+    if(fileFilter==="munaffaz"){
+        const mSet=getMunaffazSet();
+        mSet.delete(key);
+        saveMunaffazSet(mSet);
+    }else{
+        const ex=getStatusExcludedSet();
+        ex.add(key);
+        saveStatusExcludedSet(ex);
+    }
     selectedStatusNumbers.delete(key);
     if(currentFileId==="status-detail-"+key) showWelcome();
     renderChatList();
@@ -3831,14 +4275,24 @@ function deleteSingleStatusNumber(num){
 
 function deleteSelectedStatusNumbers(){
     if(!selectedStatusNumbers.size) return;
-    const ex=getStatusExcludedSet();
     const count=selectedStatusNumbers.size;
-    selectedStatusNumbers.forEach(n=>{
-        const key=String(n).trim();
-        ex.add(key);
-        if(currentFileId==="status-detail-"+key) showWelcome();
-    });
-    saveStatusExcludedSet(ex);
+    if(fileFilter==="munaffaz"){
+        const mSet=getMunaffazSet();
+        selectedStatusNumbers.forEach(n=>{
+            const key=String(n).trim();
+            mSet.delete(key);
+            if(currentFileId==="status-detail-"+key) showWelcome();
+        });
+        saveMunaffazSet(mSet);
+    }else{
+        const ex=getStatusExcludedSet();
+        selectedStatusNumbers.forEach(n=>{
+            const key=String(n).trim();
+            ex.add(key);
+            if(currentFileId==="status-detail-"+key) showWelcome();
+        });
+        saveStatusExcludedSet(ex);
+    }
     selectedStatusNumbers.clear();
     document.getElementById("selectionBar")?.remove();
     renderChatList();
@@ -3958,7 +4412,7 @@ function renderSelectionBar(){
         return;
     }
 
-    if(fileFilter==="pdf_old" || fileFilter==="pdf_new"){
+    if(fileFilter==="pdf_old" || fileFilter==="finished" || fileFilter==="pdf_new"){
         if(!selectedPdfIds.size){ if(bar)bar.remove(); return; }
         if(!bar){
             bar=document.createElement("div");
@@ -3966,14 +4420,24 @@ function renderSelectionBar(){
             bar.className="selection-bar";
             document.body.appendChild(bar);
         }
+        const readPdfBtn = (fileFilter==="pdf_new" || fileFilter==="finished")
+            ? `<button type="button" onclick="markSelectedAsReadInTab()">✓ Окулду</button><button type="button" style="background:#64748b;color:#fff;" onclick="markSelectedAsUnreadInTab()">● Окулбаган</button>`
+            : '';
+        const stageBtn = (fileFilter==="finished")
+            ? `<button type="button" style="background:#2563eb;color:#fff;" onclick="moveSelectedPdfStage('pdf_new')">→ PDF ${takrirYear}</button>`
+            : (fileFilter==="pdf_new"
+                ? `<button type="button" style="background:#f59e0b;color:#fff;" onclick="moveSelectedPdfStage('finished')">↩️ Бүткөндөргө</button>`
+                : '');
         bar.innerHTML=`<span>Тандалды: ${selectedPdfIds.size}</span>
           <button type="button" class="sel-all-btn" onclick="selectAllInCurrentTab()">☑ Баары</button>
+          ${readPdfBtn}
+          ${stageBtn}
           <button type="button" class="sel-del-btn" onclick="deleteSelectedPdfRecords()">🗑 Өчүрүү</button>
           <button type="button" class="sel-close-btn" onclick="clearSelectedFiles()">✕</button>`;
         return;
     }
 
-    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video"){
+    if(fileFilter==="ready_pdf" || fileFilter==="no_pdf" || fileFilter==="no_photo" || fileFilter==="no_video" || fileFilter==="munaffaz"){
         if(!selectedStatusNumbers.size){ if(bar)bar.remove(); return; }
         if(!bar){
             bar=document.createElement("div");
@@ -3981,9 +4445,18 @@ function renderSelectionBar(){
             bar.className="selection-bar";
             document.body.appendChild(bar);
         }
+        const munBtn = (fileFilter==="ready_pdf" || fileFilter==="no_pdf")
+            ? `<button type="button" style="background:#f59e0b;color:#fff;" onclick="moveSelectedToMunaffaz()" ${isBatchGeneratingPdfs?'disabled':''}>📌 Мунаффаз</button>`
+            : '';
+        const readStatusBtn = (fileFilter==="ready_pdf" || fileFilter==="no_pdf")
+            ? `<button type="button" onclick="markSelectedAsReadInTab()" ${isBatchGeneratingPdfs?'disabled':''}>✓ Окулду</button><button type="button" style="background:#64748b;color:#fff;" onclick="markSelectedAsUnreadInTab()" ${isBatchGeneratingPdfs?'disabled':''}>● Окулбаган</button>`
+            : '';
         bar.innerHTML=`<span>Тандалды: ${selectedStatusNumbers.size}</span>
           <button type="button" class="sel-all-btn" onclick="selectAllInCurrentTab()">☑ Баары</button>
-          <button type="button" onclick="generateSelectedStatusPdfs()" ${isBatchGeneratingPdfs?'disabled':''}>📄 Даярдоо</button>
+          ${readStatusBtn}
+          ${munBtn}
+          <button type="button" onclick="generateSelectedStatusPdfs()" ${isBatchGeneratingPdfs?'disabled':''}>📄 PDF даярдоо</button>
+          <button type="button" style="background:#0f766e;color:#fff;" onclick="generateSelectedStatusWords()" ${isBatchGeneratingPdfs?'disabled':''}>📝 Word даярдоо</button>
           <button type="button" class="sel-del-btn" onclick="deleteSelectedStatusNumbers()" ${isBatchGeneratingPdfs?'disabled':''}>🗑 Өчүрүү</button>
           <button type="button" class="sel-close-btn" onclick="clearSelectedFiles()">✕</button>`;
         return;
@@ -4108,9 +4581,19 @@ window.__activePdfObjectUrl = null;
 function openPdfRecordView(id){
     const rec = window.__takrirPdfCache.get(String(id));
     if(!rec) return;
+    const isFinishedStage = (Number(rec.year) === Number(takrirYear) && rec.stage === 'finished');
+    const isPdfNewStage = (Number(rec.year) === Number(takrirYear) && rec.stage !== 'finished');
+    if(isFinishedStage){
+        markItemAsRead('finished', rec.fileNumber);
+        renderChatList();
+    }else if(isPdfNewStage){
+        markItemAsRead('pdf_new', rec.fileNumber);
+        renderChatList();
+    }
     currentFileId = "pdf-rec-" + rec.id;
+    document.title = String(rec.fileNumber || 'Такрир').trim();
     document.getElementById("mainTitle").textContent = rec.fileNumber;
-    document.getElementById("mainSubtitle").textContent = `PDF ${rec.year} — ${rec.fileName || ''}`;
+    document.getElementById("mainSubtitle").textContent = `${isFinishedStage ? 'Бүткөндөр' : 'PDF ' + rec.year} — ${rec.fileName || ''}`;
     document.getElementById("appShell").classList.add("file-open","chat-open");
     ['headerLinkBtn','headerQrBtn','headerShareBtn'].forEach(elId=>{const el=document.getElementById(elId);if(el)el.style.display='none';});
 
@@ -4154,34 +4637,64 @@ function openPdfRecordView(id){
         String(f.number || '').trim() === String(rec.fileNumber || '').trim()
     ) || null;
     const excelRowForPdf = typeof findExcelPerson === 'function' ? findExcelPerson(rec.fileNumber) : null;
-    const videoLink = String((matchedVideo && matchedVideo.url) || (excelRowForPdf ? getExcelField(excelRowForPdf, 'link') : '') || '').trim();
-    const videoDriveId = matchedVideo?.driveId || matchedVideo?.id || '';
-    const videoSectionHtml = (videoDriveId || videoLink) ? `
-        ${videoDriveId ? `<div class="clean-media"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(videoDriveId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` : ''}
-        ${videoLink ? `<div class="pdf-extracted-card" style="direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:12px;word-break:break-all;flex:1;">🔗 ${escapeHTML(videoLink)}</span>
-            <button type="button" class="pdf-use-btn" style="border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap;" onclick="copyText('${escapeAttr(videoLink)}')">📋 Ссылканы көчүрүү</button>
-        </div>` : ''}
-    ` : '';
+    const videoLink = String(rec.videoLink || (matchedVideo && matchedVideo.url) || (excelRowForPdf ? getExcelField(excelRowForPdf, 'link') : '') || '').trim();
+    const videoDriveId = rec.videoDriveId || matchedVideo?.driveId || matchedVideo?.id || '';
+    const hasSidePanel = Boolean(videoLink);
 
     const frameHtml = viewUrl
         ? `<div class="clean-pdf-frame"><iframe src="${escapeAttr(viewUrl)}"></iframe></div>`
         : `<div class="welcome-box"><p>PDF превью жеткиликтүү эмес.</p></div>`;
 
-    document.getElementById("messageArea").innerHTML = `<div class="clean-file-view">
+    const sidePanelHtml = hasSidePanel ? `<div class="pdf-side-panel">
+        <div class="pdf-link-side-card">
+            <h4>🔗 Видео ссылкасы</h4>
+            <div class="pdf-link-side-url">${escapeHTML(videoLink)}</div>
+            <button type="button" class="pdf-link-copy-big" onclick="copyText('${escapeAttr(videoLink)}')">📋 Ссылканы көчүрүү</button>
+        </div>
+    </div>` : '';
+
+    const bottomVideoHtml = videoDriveId
+        ? `<div class="clean-media" style="max-width:760px;"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(videoDriveId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`
+        : '';
+
+    const mainPdfAreaHtml = (hasSidePanel
+        ? `<div class="pdf-side-layout">${frameHtml}${sidePanelHtml}</div>`
+        : frameHtml) + bottomVideoHtml;
+
+    const stageActionBtn = isFinishedStage
+        ? `<button type="button" class="pdf-use-btn" style="background:#2563eb;" onclick="movePdfRecordToStage('${escapeAttr(rec.id)}', 'pdf_new')">→ PDF ${takrirYear}</button>`
+        : (isPdfNewStage
+            ? `<button type="button" style="background:#f59e0b;color:#fff;" onclick="movePdfRecordToStage('${escapeAttr(rec.id)}', 'finished')">↩️ Бүткөндөргө</button>`
+            : '');
+
+    document.getElementById("messageArea").innerHTML = `<div class="clean-file-view" style="${hasSidePanel ? 'width:min(1080px,96%);' : ''}">
         <div class="clean-file-top-bar">
           <button type="button" class="clean-back-btn" onclick="showWelcome()">← Артка</button>
           <div class="clean-file-top-actions">
             ${videoLink ? `<button type="button" onclick="copyText('${escapeAttr(videoLink)}')">🔗 Ссылка көчүрүү</button>` : ''}
+            ${stageActionBtn}
             ${isOldYear ? `<button type="button" class="pdf-use-btn" onclick="openFileNumberInPdfMaker('${escapeAttr(rec.fileNumber)}')">📝 PDF жасоого өтүү</button>` : ''}
             ${rec.driveUrl ? `<button type="button" onclick="window.open('${escapeAttr(rec.driveUrl)}','_blank','noopener')">☁️ Drive</button>` : ''}
-            ${viewUrl ? `<button type="button" onclick="downloadPdfRecord('${escapeAttr(rec.id)}')">⬇ Жүктөө</button>` : ''}
+            ${viewUrl ? `<button type="button" onclick="downloadPdfRecord('${escapeAttr(rec.id)}')">⬇ ${escapeHTML(rec.fileNumber)}.pdf</button>` : ''}
+            <button type="button" style="background:#0f766e;color:#fff;" onclick="downloadWordForPdfRecord('${escapeAttr(rec.id)}')">📝 ${escapeHTML(rec.fileNumber)}.docx</button>
           </div>
         </div>
-        <div class="clean-file-number">${escapeHTML(rec.fileNumber)} <span>— PDF ${rec.year}</span></div>
+        ${(() => {
+            if(!isFinishedStage) return `<div class="clean-file-number">${escapeHTML(rec.fileNumber)} <span>— PDF ${rec.year}</span></div>`;
+            const finChild = (excelRowForPdf ? getExcelField(excelRowForPdf, 'beneficiary') : '') || rec.personName || '';
+            const finSponsorNum = excelRowForPdf ? getExcelField(excelRowForPdf, 'beneficiary_number') : '';
+            const finSponsorName = excelRowForPdf ? getExcelField(excelRowForPdf, 'sponsor') : '';
+            const copySvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+            return `<div class="clean-file-number" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <span>${escapeHTML(rec.fileNumber)}</span>
+                <span style="font-size:15px;color:#667781;font-weight:500;">— Бүткөндөр</span>
+                ${finChild ? `<span style="font-size:16px;color:#8B4513;font-weight:700;">• ${escapeHTML(finChild)}</span>` : ''}
+                ${(finSponsorNum || finSponsorName) ? `<span style="font-size:17px;color:inherit;font-weight:700;">• ${escapeHTML([finSponsorNum, finSponsorName].filter(Boolean).join(' — '))}</span>` : ''}
+                ${finSponsorNum ? `<button type="button" class="row-copy-btn" title="Кафил номерин көчүрүү" onclick="copyText('${escapeAttr(finSponsorNum)}')">${copySvg}</button>` : ''}
+            </div>`;
+        })()}
         ${extractedHtml}
-        ${frameHtml}
-        ${videoSectionHtml}
+        ${mainPdfAreaHtml}
     </div>`;
 }
 
@@ -4201,7 +4714,7 @@ async function buildMergedPdfPayloadForNumber(fileNumber){
 
     const skipWish = (oldYear === 2026);
     let ext = oldPdfRec?.extracted || null;
-    if(oldPdfRec && (!ext || (ext.source !== 'form' && (ext.parserVersion !== 4 || !ext.health || !ext.class_raw || (!skipWish && !ext.future_wish)))) && oldPdfRec.blob){
+    if(oldPdfRec && (!ext || (ext.source !== 'form' && ext.source !== 'manual_edit' && (ext.parserVersion !== 5 || !ext.health || !ext.class_raw || (!skipWish && !ext.future_wish)))) && oldPdfRec.blob){
         try{
             const buf = await oldPdfRec.blob.arrayBuffer();
             ext = await extractFieldsFromPdfArrayBuffer(buf, null, { skipFutureWish: skipWish });
@@ -4209,35 +4722,37 @@ async function buildMergedPdfPayloadForNumber(fileNumber){
         }catch(e){ ext = oldPdfRec?.extracted || null; }
     }
 
+    const manualEdit = getManualEditForNumber(fn);
+    const isManualEdit = Boolean(manualEdit || (ext && ext.source === 'manual_edit'));
     const excelGender = excelRow ? getExcelField(excelRow, 'gender') : '';
-    const finalGender = (ext && ext.gender) ? ext.gender : excelGender;
+    const finalGender = manualEdit ? (manualEdit.gender ?? '') : (isManualEdit ? (excelGender || ext.gender || '') : ((ext && ext.gender) ? ext.gender : excelGender));
     const excelWish = excelRow ? getExcelField(excelRow, 'future_wish') : '';
-    const rawWish = (!skipWish && ext && ext.future_wish) ? ext.future_wish : excelWish;
-    const finalWish = makeFemaleFutureWish(rawWish, isFemaleGender(finalGender));
+    const rawWish = manualEdit ? (manualEdit.future_wish ?? '') : (isManualEdit ? (excelWish || ext.future_wish || '') : ((!skipWish && ext && ext.future_wish) ? ext.future_wish : excelWish));
+    const finalWish = isManualEdit ? rawWish : makeFemaleFutureWish(rawWish, isFemaleGender(finalGender));
     const excelHealth = excelRow ? getExcelField(excelRow, 'health') : '';
-    const finalHealth = (ext && ext.health) ? ext.health : excelHealth;
+    const finalHealth = manualEdit ? (manualEdit.health ?? '') : (isManualEdit ? (excelHealth || ext.health || '') : ((ext && ext.health) ? ext.health : excelHealth));
     const excelClass = excelRow ? getExcelField(excelRow, 'class_name') : '';
-    const oldClassRaw = ext?.class_raw || '';
-    const finalClass = oldClassRaw ? advanceClassForNewYear(oldClassRaw) : excelClass;
+    const oldClassRaw = isManualEdit ? '' : (ext?.class_raw || '');
+    const finalClass = manualEdit ? (manualEdit.class_name ?? '') : (isManualEdit ? (excelClass || ext.saved_class_name || '') : (oldClassRaw ? advanceClassForNewYear(oldClassRaw) : excelClass));
     const excelBirth = excelRow ? getExcelField(excelRow, 'birth_date') : '';
-    const finalBirth = (ext && ext.birth_date) ? ext.birth_date : excelBirth;
-    const finalLink = String((videoFile && videoFile.url) || (excelRow ? getExcelField(excelRow, 'link') : '') || '').trim();
+    const finalBirth = manualEdit ? (manualEdit.birth_date ?? '') : (isManualEdit ? (excelBirth || ext.birth_date || '') : ((ext && ext.birth_date) ? ext.birth_date : excelBirth));
+    const finalLink = manualEdit ? String(manualEdit.link ?? '').trim() : String((excelRow ? getExcelField(excelRow, 'link') : '') || (videoFile && videoFile.url) || '').trim();
 
     return {
         fileNumber: fn,
         country: 'قرغيزستان',
-        sponsor: excelRow ? getExcelField(excelRow, 'sponsor') : '',
-        beneficiary: excelRow ? getExcelField(excelRow, 'beneficiary') : '',
-        beneficiary_number: excelRow ? getExcelField(excelRow, 'beneficiary_number') : '',
-        internal_number: excelRow ? getExcelField(excelRow, 'internal_number') : '',
+        sponsor: manualEdit ? (manualEdit.sponsor ?? '') : (excelRow ? getExcelField(excelRow, 'sponsor') : ''),
+        beneficiary: manualEdit ? (manualEdit.beneficiary ?? '') : (excelRow ? getExcelField(excelRow, 'beneficiary') : ''),
+        beneficiary_number: manualEdit ? (manualEdit.beneficiary_number ?? '') : (excelRow ? getExcelField(excelRow, 'beneficiary_number') : ''),
+        internal_number: manualEdit ? (manualEdit.internal_number ?? '') : (excelRow ? getExcelField(excelRow, 'internal_number') : ''),
         birth_date: finalBirth,
         gender: finalGender,
         health: finalHealth,
         class_name: finalClass,
         old_class_raw: oldClassRaw,
         future_wish: finalWish,
-        impact: excelRow ? getExcelField(excelRow, 'impact') : '',
-        notes: excelRow ? getExcelField(excelRow, 'notes') : '',
+        impact: manualEdit ? (manualEdit.impact ?? '') : (excelRow ? getExcelField(excelRow, 'impact') : ''),
+        notes: manualEdit ? (manualEdit.notes ?? '') : (excelRow ? getExcelField(excelRow, 'notes') : ''),
         link: finalLink,
         bundle,
         videoFile,
@@ -4274,24 +4789,8 @@ async function generatePdfFromMergedPayload(payload){
         }
     }
 
-    const controller = new AbortController();
-    const fetchTimer = setTimeout(() => controller.abort(), 60000);
-    let res;
-    try{
-        res = await fetch('/api/generate', { method: 'POST', body: fd, signal: controller.signal });
-    }catch(fetchErr){
-        if(fetchErr?.name === 'AbortError') throw new Error('Сервер 60 секундда жооп берген жок (тайм-аут).');
-        throw fetchErr;
-    }finally{
-        clearTimeout(fetchTimer);
-    }
-    const rawText = await res.text();
-    let data;
-    try{
-        data = JSON.parse(rawText);
-    }catch(_){
-        throw new Error(`Сервер катасы (${res.status}). Render Logs текшериңиз.`);
-    }
+    const res = await fetch('/api/generate', { method: 'POST', body: fd });
+    const data = await res.json();
     if(!data.ok){
         throw new Error(data.error || 'PDF даярдоодо ката кетти');
     }
@@ -4304,15 +4803,14 @@ async function generatePdfFromMergedPayload(payload){
 
     const newYear = Number(takrirYear);
     const outFn = String(data.file_number || fn).trim();
-    const fileNameFromUrl = data.download
-        ? decodeURIComponent(String(data.download).split('/').pop().split('?')[0])
-        : `PDF_${outFn}_${newYear}.pdf`;
+    const fileNameFromUrl = `${outFn}.pdf`;
 
     let driveId = '';
     let driveUrl = '';
     const pdfDriveFolder = getSelectedPdfFolder();
-    if(pdfBlob && pdfDriveFolder?.id && driveAccessToken){
+    if(pdfBlob && pdfDriveFolder?.id && (driveAccessToken || currentUser)){
         try{
+            await ensureDriveToken(false);
             const pdfFileObj = new File([pdfBlob], fileNameFromUrl, { type: 'application/pdf' });
             const uploaded = await uploadVideoToDrive(pdfFileObj, outFn, null, payload.beneficiary || '', pdfDriveFolder, false);
             driveId = uploaded?.id || '';
@@ -4325,6 +4823,7 @@ async function generatePdfFromMergedPayload(payload){
     const rec = {
         id: pdfRecordId(newYear, outFn),
         year: newYear,
+        stage: 'finished',
         fileNumber: outFn,
         personName: payload.beneficiary || '',
         fileName: fileNameFromUrl,
@@ -4337,6 +4836,8 @@ async function generatePdfFromMergedPayload(payload){
         downloadUrl: data.download || '',
         driveId,
         driveUrl,
+        videoLink: payload.link || '',
+        videoDriveId: payload.videoFile?.driveId || payload.videoFile?.id || '',
         blob: pdfBlob,
         extracted: {
             gender: payload.gender || '',
@@ -4345,11 +4846,252 @@ async function generatePdfFromMergedPayload(payload){
             birth_date: payload.birth_date || '',
             future_wish: payload.future_wish || '',
             source: 'form',
-            parserVersion: 4
+            parserVersion: 5
         }
     };
     await idbPutPdfRecord(rec);
     return rec;
+}
+
+window.__excelColFilters = window.__excelColFilters || {};
+window.__excelInnerQuery = window.__excelInnerQuery || '';
+
+function getFilteredExcelIndexedRows(rows){
+    const qSidebar = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    const qInner = (window.__excelInnerQuery || '').trim().toLowerCase();
+    const colFilters = window.__excelColFilters || {};
+    return rows.map((r, i) => ({ row: r, idx: i })).filter(({ row }) => {
+        if(qSidebar && !Object.values(row).some(v => String(v ?? '').toLowerCase().includes(qSidebar))) return false;
+        if(qInner && !Object.values(row).some(v => String(v ?? '').toLowerCase().includes(qInner))) return false;
+        for(const [col, filterVal] of Object.entries(colFilters)){
+            if(filterVal === undefined || filterVal === null || filterVal === '') continue;
+            const cellStr = String(row[col] ?? '').trim();
+            if(Array.isArray(filterVal)){
+                if(!filterVal.includes(cellStr)) return false;
+            }else if(!cellStr.toLowerCase().includes(String(filterVal).toLowerCase())){
+                return false;
+            }
+        }
+        return true;
+    });
+}
+
+function renderExcelTableBodyOnly(){
+    const tbody = document.getElementById('excelGridBody');
+    if(!tbody) return;
+    const rows = getStoredExcelRows();
+    const cols = window.__excelCurrentCols || [];
+    const indexedRows = getFilteredExcelIndexedRows(rows);
+    tbody.innerHTML = indexedRows.length
+        ? indexedRows.map(({ row, idx }, vIdx) => {
+            const cells = cols.map(c => {
+                const val = String(row[c] ?? '');
+                return `<td><input class="excel-cell-input" type="text" value="${escapeAttr(val)}" data-row-idx="${idx}" data-col="${escapeAttr(c)}" oninput="handleDirectExcelCellInput(this)"></td>`;
+            }).join('');
+            return `<tr><td class="excel-row-num">${vIdx + 1}</td>${cells}<td style="text-align:center;min-width:46px;padding:0 4px;"><button type="button" class="excel-row-del-btn" title="Сапты өчүрүү" onclick="deleteExcelRow(${idx})">🗑</button></td></tr>`;
+        }).join('')
+        : `<tr><td colspan="${cols.length + 2}" style="padding:28px;text-align:center;color:#64748b;">Маалымат табылган жок.</td></tr>`;
+}
+
+function handleExcelInnerSearch(val){
+    window.__excelInnerQuery = val || '';
+    renderExcelTableBodyOnly();
+}
+
+function clearAllExcelColFilters(){
+    window.__excelColFilters = {};
+    window.__excelInnerQuery = '';
+    const inp = document.getElementById('excelInnerSearch');
+    if(inp) inp.value = '';
+    closeExcelColFilterPopover();
+    openExcelSpreadsheetView(true);
+}
+
+function closeExcelColFilterPopover(){
+    const pop = document.getElementById('excelColFilterPopover');
+    if(pop) pop.classList.remove('show');
+}
+
+function openExcelColFilterPopover(colName, btnEl){
+    let pop = document.getElementById('excelColFilterPopover');
+    if(!pop){
+        pop = document.createElement('div');
+        pop.id = 'excelColFilterPopover';
+        pop.className = 'excel-filter-popover';
+        pop.addEventListener('click', e => e.stopPropagation());
+        document.body.appendChild(pop);
+    }
+    const rows = getStoredExcelRows();
+    const uniqueVals = Array.from(new Set(rows.map(r => String(r[colName] ?? '').trim()))).sort((a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}));
+    const currentFilter = window.__excelColFilters[colName];
+    const selectedSet = Array.isArray(currentFilter) ? new Set(currentFilter) : null;
+
+    const rect = btnEl.getBoundingClientRect();
+    pop.style.top = Math.min(window.innerHeight - 330, rect.bottom + 4) + 'px';
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - 250, rect.left)) + 'px';
+
+    const allInitiallyChecked = !selectedSet || selectedSet.size === uniqueVals.length;
+    pop.innerHTML = `<div class="excel-filter-pop-head">
+        <div style="font-size:12px;font-weight:700;">🔽 ${escapeHTML(colName)}</div>
+        <input type="text" id="excelColPopSearch" placeholder="Издөө..." oninput="filterExcelColPopValues(this.value)">
+        <label class="excel-filter-pop-item" style="padding:4px 2px;font-weight:700;">
+            <input type="checkbox" id="excelColSelectAllChk" ${allInitiallyChecked ? 'checked' : ''} onchange="toggleAllExcelColPop(this.checked)">
+            <span>Все (Баары)</span>
+        </label>
+    </div>
+    <div class="excel-filter-pop-list" id="excelColPopList">
+        ${uniqueVals.map(v => {
+            const isChecked = selectedSet ? selectedSet.has(v) : true;
+            const label = v === '' ? '(Бош)' : v;
+            return `<label class="excel-filter-pop-item" data-val="${escapeAttr(v.toLowerCase())}">
+                <input type="checkbox" class="excel-col-chk" value="${escapeAttr(v)}" ${isChecked ? 'checked' : ''} onchange="syncExcelColSelectAllChk()">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(label)}</span>
+            </label>`;
+        }).join('')}
+    </div>
+    <div class="excel-filter-pop-actions">
+        <button type="button" style="background:#2563eb;color:#fff;" onclick="applyExcelColFilter('${escapeAttr(colName)}')">Колдонуу</button>
+        <button type="button" style="background:#e2e8f0;color:#111827;" onclick="resetExcelColFilter('${escapeAttr(colName)}')">Тазалоо</button>
+    </div>`;
+    pop.classList.add('show');
+    setTimeout(() => document.getElementById('excelColPopSearch')?.focus(), 30);
+}
+
+function toggleAllExcelColPop(checked){
+    document.querySelectorAll('#excelColPopList .excel-col-chk').forEach(chk => {
+        chk.checked = !!checked;
+    });
+}
+function syncExcelColSelectAllChk(){
+    const allChks = Array.from(document.querySelectorAll('#excelColPopList .excel-col-chk'));
+    const allChk = document.getElementById('excelColSelectAllChk');
+    if(allChk && allChks.length){
+        allChk.checked = allChks.every(c => c.checked);
+    }
+}
+function filterExcelColPopValues(q){
+    const query = String(q || '').trim().toLowerCase();
+    document.querySelectorAll('#excelColPopList .excel-filter-pop-item').forEach(el => {
+        const v = el.dataset.val || '';
+        el.style.display = (!query || v.includes(query)) ? 'flex' : 'none';
+    });
+}
+
+function applyExcelColFilter(colName){
+    const allChks = Array.from(document.querySelectorAll('#excelColPopList .excel-col-chk'));
+    const checkedVals = allChks.filter(c => c.checked).map(c => c.value);
+    if(checkedVals.length === allChks.length){
+        delete window.__excelColFilters[colName];
+    }else{
+        window.__excelColFilters[colName] = checkedVals;
+    }
+    closeExcelColFilterPopover();
+    openExcelSpreadsheetView(true);
+}
+
+function resetExcelColFilter(colName){
+    delete window.__excelColFilters[colName];
+    closeExcelColFilterPopover();
+    openExcelSpreadsheetView(true);
+}
+
+function deleteExcelRow(rowIdx){
+    const rows = getStoredExcelRows();
+    if(rowIdx < 0 || rowIdx >= rows.length) return;
+    rows.splice(rowIdx, 1);
+    setStoredExcelRows(rows);
+    openExcelSpreadsheetView(true);
+    showToast('🗑 Сап өчүрүлдү');
+}
+
+function openExcelSpreadsheetView(keepFilter){
+    const rows = getStoredExcelRows();
+    currentFileId = 'excel-sheet-view';
+    document.getElementById("mainTitle").textContent = "Excel";
+    document.getElementById("mainSubtitle").textContent = `Бардыгы: ${rows.length} сап (түз оңдоп сактаңыз)`;
+    document.getElementById("appShell").classList.add("file-open","chat-open");
+    ['headerLinkBtn','headerQrBtn','headerShareBtn'].forEach(elId=>{const el=document.getElementById(elId);if(el)el.style.display='none';});
+
+    const colsSet = new Set();
+    rows.forEach(r => Object.keys(r || {}).forEach(k => colsSet.add(k)));
+    const cols = Array.from(colsSet);
+    if(!cols.length){
+        cols.push('رقم الملف', 'اسم الكافل', 'اسم اليتيم', 'رقم الكافل', 'الرقم الداخلي', 'تاريخ الميلاد', 'الجنس', 'الحالة الصحية', 'الصف', 'أمنية المستقبل', 'أثر الكفالة', 'ملاحظات المشرف', 'الرابط');
+    }
+    window.__excelCurrentCols = cols;
+
+    const indexedRows = getFilteredExcelIndexedRows(rows);
+    const isFsNow = document.getElementById('appShell')?.classList.contains('status-fullscreen');
+    const hasActiveColFilters = Object.keys(window.__excelColFilters || {}).length > 0;
+
+    const headHtml = `<tr><th class="excel-row-num-th">#</th>${cols.map(c => {
+        const isColFiltered = Array.isArray(window.__excelColFilters?.[c]);
+        return `<th><div class="excel-th-inner"><span>${escapeHTML(c)}</span><button type="button" class="excel-col-filter-btn ${isColFiltered ? 'active' : ''}" title="Фильтр" onclick="event.stopPropagation();openExcelColFilterPopover('${escapeAttr(c)}', this)">🔽</button></div></th>`;
+    }).join('')}<th style="min-width:46px;text-align:center;">🗑</th></tr>`;
+
+    const bodyHtml = indexedRows.length
+        ? indexedRows.map(({ row, idx }, vIdx) => {
+            const cells = cols.map(c => {
+                const val = String(row[c] ?? '');
+                return `<td><input class="excel-cell-input" type="text" value="${escapeAttr(val)}" data-row-idx="${idx}" data-col="${escapeAttr(c)}" oninput="handleDirectExcelCellInput(this)"></td>`;
+            }).join('');
+            return `<tr><td class="excel-row-num">${vIdx + 1}</td>${cells}<td style="text-align:center;min-width:46px;padding:0 4px;"><button type="button" class="excel-row-del-btn" title="Сапты өчүрүү" onclick="deleteExcelRow(${idx})">🗑</button></td></tr>`;
+        }).join('')
+        : `<tr><td colspan="${cols.length + 2}" style="padding:28px;text-align:center;color:#64748b;">Маалымат табылган жок.</td></tr>`;
+
+    document.getElementById("messageArea").innerHTML = `<div class="excel-sheet-container">
+        <div class="excel-sheet-topbar">
+            <div class="excel-sheet-topbar-left">
+                <button type="button" class="clean-back-btn" onclick="showWelcome()">← Артка</button>
+                <input type="text" id="excelInnerSearch" class="excel-search-inline" placeholder="🔎 Excel ичинен издөө..." value="${escapeAttr(window.__excelInnerQuery || '')}" oninput="handleExcelInnerSearch(this.value)">
+                ${hasActiveColFilters ? `<button type="button" style="border:0;border-radius:8px;padding:7px 10px;font-weight:700;background:#f59e0b;color:#fff;cursor:pointer;" onclick="clearAllExcelColFilters()">✕ Фильтрди тазалоо</button>` : ''}
+                <button type="button" class="excel-btn import" style="border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;" onclick="document.getElementById('excelFileInput').click()">📥 Импорт</button>
+                <button type="button" class="excel-btn export" style="border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;" onclick="document.getElementById('excelExportBtn').click()">📤 Экспорт</button>
+                <button type="button" style="border:0;border-radius:8px;padding:7px 12px;font-weight:700;background:#0ea5e9;color:#fff;cursor:pointer;" onclick="addNewExcelRow()">＋ Сап кошуу</button>
+                <button type="button" style="border:0;border-radius:8px;padding:7px 12px;font-weight:700;background:#8b5cf6;color:#fff;cursor:pointer;" onclick="syncAllPdf2027ToExcel(true).then(()=>openExcelSpreadsheetView(true))">🔄 PDF ${takrirYear} → Excel</button>
+                <button type="button" id="statusFullscreenBtn" style="border:0;border-radius:8px;padding:7px 12px;font-weight:700;background:#e2e8f0;color:#111827;cursor:pointer;" onclick="toggleStatusFullscreen()">${isFsNow ? '🗗 Кичирейтүү' : '⛶ Чоңойтуу'}</button>
+            </div>
+            <div class="excel-sheet-topbar-right">
+                <span id="excelDirectSaveBadge" class="excel-save-badge">✓ Сохранено</span>
+            </div>
+        </div>
+        <div class="excel-sheet-scroll">
+            <table class="excel-grid-table">
+                <thead>${headHtml}</thead>
+                <tbody id="excelGridBody">${bodyHtml}</tbody>
+            </table>
+        </div>
+    </div>`;
+}
+
+function handleDirectExcelCellInput(inputEl){
+    const rowIdx = Number(inputEl.dataset.rowIdx);
+    const colName = inputEl.dataset.col;
+    if(isNaN(rowIdx) || !colName) return;
+    const rows = getStoredExcelRows();
+    if(!rows[rowIdx]) return;
+    rows[rowIdx][colName] = inputEl.value;
+    localStorage.setItem(EXCEL_STORAGE_KEY, JSON.stringify(rows));
+    const badge = document.getElementById('excelDirectSaveBadge');
+    if(badge){
+        badge.textContent = '✓ Сохранено';
+        badge.style.display = 'inline-block';
+    }
+    const excelStatusEl = document.getElementById('excelStatus');
+    if(excelStatusEl) excelStatusEl.textContent = rows.length ? `Excel базасында ${rows.length} жазуу бар.` : 'Excel базасы жүктөлгөн эмес.';
+}
+
+function addNewExcelRow(){
+    const rows = getStoredExcelRows();
+    const colsSet = new Set();
+    rows.forEach(r => Object.keys(r || {}).forEach(k => colsSet.add(k)));
+    const cols = colsSet.size ? Array.from(colsSet) : ['رقم الملف', 'اسم الكافل', 'اسم اليتيم', 'رقم الكافل', 'الرقم الداخلي', 'تاريخ الميلاد', 'الجنس', 'الحالة الصحية', 'الصف', 'أمنية المستقبل', 'أثر الكفالة', 'ملاحظات المشرف', 'الرابط'];
+    const newRow = {};
+    cols.forEach(c => { newRow[c] = ''; });
+    rows.push(newRow);
+    setStoredExcelRows(rows);
+    openExcelSpreadsheetView(true);
+    showToast('＋ Жаңы сап кошулду');
 }
 
 function openExcelPersonDetailView(fileNumber){
@@ -4556,6 +5298,409 @@ function readEditedPayloadFromStatusForm(basePayload){
     };
 }
 
+function escapeXml(str){
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+async function imageSrcToJpegBytes(src, maxW = 900, maxH = 900){
+    if(!src) return null;
+    try{
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = src;
+        });
+        let w = img.naturalWidth || img.width || 400;
+        let h = img.naturalHeight || img.height || 400;
+        const scale = Math.min(1, maxW / w, maxH / h);
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        const b64 = dataUrl.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { bytes, w, h, ext: 'jpg', mime: 'image/jpeg' };
+    }catch(e){
+        return null;
+    }
+}
+
+async function fetchQrPngBytes(linkUrl){
+    const u = String(linkUrl || '').trim();
+    if(!u) return null;
+    try{
+        const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&format=png&data=' + encodeURIComponent(u);
+        const res = await fetch(qrUrl);
+        if(!res.ok) return null;
+        const buf = await res.arrayBuffer();
+        return { bytes: new Uint8Array(buf), w: 240, h: 240, ext: 'png', mime: 'image/png' };
+    }catch(e){
+        return null;
+    }
+}
+
+function buildDocxParagraphXml(text, opts = {}){
+    const align = opts.align || 'right';
+    const bold = opts.bold ? '<w:b/><w:bCs/>' : '';
+    const size = opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : '<w:sz w:val="24"/><w:szCs w:val="24"/>';
+    const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
+    const spaceAfter = opts.spaceAfter !== undefined ? opts.spaceAfter : 100;
+    const rtlRun = opts.ltr ? '' : '<w:rtl/>';
+    const bidiP = opts.ltr ? '' : '<w:bidi/>';
+    return `<w:p>
+        <w:pPr>${bidiP}<w:jc w:val="${align}"/><w:spacing w:before="40" w:after="${spaceAfter}"/></w:pPr>
+        <w:r>
+            <w:rPr><w:rFonts w:ascii="Cairo" w:hAnsi="Cairo" w:cs="Cairo"/>${bold}${size}${color}${rtlRun}</w:rPr>
+            <w:t xml:space="preserve">${escapeXml(text)}</w:t>
+        </w:r>
+    </w:p>`;
+}
+
+function buildDocxImageXml(rId, docPrId, widthPx, heightPx, align = 'center'){
+    const cx = Math.round(widthPx * 9525);
+    const cy = Math.round(heightPx * 9525);
+    return `<w:p>
+        <w:pPr><w:jc w:val="${align}"/><w:spacing w:before="60" w:after="60"/></w:pPr>
+        <w:r>
+            <w:drawing>
+                <wp:inline distT="0" distB="0" distL="0" distR="0">
+                    <wp:extent cx="${cx}" cy="${cy}"/>
+                    <wp:docPr id="${docPrId}" name="Picture ${docPrId}"/>
+                    <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                        <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                            <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:nvPicPr>
+                                    <pic:cNvPr id="${docPrId}" name="Picture ${docPrId}"/>
+                                    <pic:cNvPicPr/>
+                                </pic:nvPicPr>
+                                <pic:blipFill>
+                                    <a:blip r:embed="${rId}"/>
+                                    <a:stretch><a:fillRect/></a:stretch>
+                                </pic:blipFill>
+                                <pic:spPr>
+                                    <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                                    <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                                </pic:spPr>
+                            </pic:pic>
+                        </a:graphicData>
+                    </a:graphic>
+                </wp:inline>
+            </w:drawing>
+        </w:r>
+    </w:p>`;
+}
+
+function buildDocxFieldRowXml(labelAr, valueText, shadeHex = 'FFFFFF'){
+    const val = String(valueText || '—');
+    return `<w:tr>
+        <w:tc>
+            <w:tcPr>
+                <w:tcW w:w="5800" w:type="dxa"/>
+                <w:shd w:val="clear" w:color="auto" w:fill="${shadeHex}"/>
+                <w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar>
+            </w:tcPr>
+            ${buildDocxParagraphXml(val, { align: 'right', size: 22, color: '111827', spaceAfter: 0 })}
+        </w:tc>
+        <w:tc>
+            <w:tcPr>
+                <w:tcW w:w="3200" w:type="dxa"/>
+                <w:shd w:val="clear" w:color="auto" w:fill="EEF5F2"/>
+                <w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar>
+            </w:tcPr>
+            ${buildDocxParagraphXml(labelAr, { align: 'right', bold: true, size: 22, color: '0D5C46', spaceAfter: 0 })}
+        </w:tc>
+    </w:tr>`;
+}
+
+async function buildOrphanReportDocxBlob(payload){
+    if(typeof JSZip === 'undefined'){
+        throw new Error('JSZip китепканасы жүктөлгөн жок');
+    }
+    const zip = new JSZip();
+    const mediaFiles = [];
+    const rels = [];
+    let nextRelId = 1;
+    let nextDocPrId = 1;
+
+    const addMedia = (imgObj, prefix) => {
+        if(!imgObj || !imgObj.bytes) return null;
+        const rId = `rId${nextRelId++}`;
+        const fname = `${prefix}.${imgObj.ext}`;
+        mediaFiles.push({ fname, bytes: imgObj.bytes, ext: imgObj.ext, mime: imgObj.mime });
+        rels.push({ rId, target: `media/${fname}` });
+        return rId;
+    };
+
+    const p10Img = await imageSrcToJpegBytes(payload.bundle?.slots?.photo10, 700, 900);
+    const p1Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo1, 900, 700);
+    const p2Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo2, 900, 700);
+    const p3Img  = await imageSrcToJpegBytes(payload.bundle?.slots?.photo3, 900, 700);
+    const qrImg  = await fetchQrPngBytes(payload.link);
+
+    const rId10 = addMedia(p10Img, 'photo10');
+    const rId1  = addMedia(p1Img, 'photo1');
+    const rId2  = addMedia(p2Img, 'photo2');
+    const rId3  = addMedia(p3Img, 'photo3');
+    const rIdQr = addMedia(qrImg, 'qrcode');
+
+    const rows = [
+        ['الدولة', payload.country || 'قرغيزستان'],
+        ['رقم الملف', payload.fileNumber || ''],
+        ['اسم الكافل', payload.sponsor || ''],
+        ['اسم اليتيم', payload.beneficiary || ''],
+        ['رقم الكافل', payload.beneficiary_number || ''],
+        ['الرقم الداخلي', payload.internal_number || ''],
+        ['تاريخ الميلاد', payload.birth_date || ''],
+        ['الجنس', payload.gender || ''],
+        ['الحالة الصحية', payload.health || ''],
+        ['أدرس في الصف', payload.class_name || ''],
+        ['أمنية المستقبل', payload.future_wish || ''],
+        ['أثر الكفالة على حياة اليتيم', payload.impact || ''],
+        ['ملاحظات المشرف', payload.notes || '']
+    ];
+
+    const tableXml = `<w:tbl>
+        <w:tblPr>
+            <w:bidiVisual/>
+            <w:tblW w:w="9000" w:type="dxa"/>
+            <w:tblBorders>
+                <w:top w:val="single" w:sz="6" w:space="0" w:color="0D5C46"/>
+                <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:bottom w:val="single" w:sz="6" w:space="0" w:color="0D5C46"/>
+                <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
+                <w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>
+            </w:tblBorders>
+        </w:tblPr>
+        ${rows.map((r, i) => buildDocxFieldRowXml(r[0], r[1], i % 2 === 0 ? 'FFFFFF' : 'F8FAFC')).join('')}
+    </w:tbl>`;
+
+    const fitBox = (imgObj, maxW, maxH) => {
+        if(!imgObj) return { w: maxW, h: maxH };
+        const scale = Math.min(maxW / imgObj.w, maxH / imgObj.h);
+        return { w: Math.round(imgObj.w * scale), h: Math.round(imgObj.h * scale) };
+    };
+
+    let p10Block = '';
+    if(rId10 && p10Img){
+        const sz = fitBox(p10Img, 210, 260);
+        p10Block = buildDocxParagraphXml('الصورة الشخصية', { align: 'center', bold: true, size: 24, color: '0D5C46', spaceAfter: 40 })
+            + buildDocxImageXml(rId10, nextDocPrId++, sz.w, sz.h, 'center');
+    }
+
+    const extraPhotos = [
+        { rId: rId1, img: p1Img, title: 'الصورة 1' },
+        { rId: rId2, img: p2Img, title: 'الصورة 2' },
+        { rId: rId3, img: p3Img, title: 'الصورة 3' }
+    ].filter(x => x.rId && x.img);
+
+    let extraPhotosBlock = '';
+    if(extraPhotos.length){
+        extraPhotosBlock += buildDocxParagraphXml('صور اليتيم', { align: 'center', bold: true, size: 26, color: '0D5C46', spaceAfter: 80 });
+        for(const ep of extraPhotos){
+            const sz = fitBox(ep.img, 420, 300);
+            extraPhotosBlock += buildDocxImageXml(ep.rId, nextDocPrId++, sz.w, sz.h, 'center');
+        }
+    }
+
+    let qrBlock = '';
+    if(payload.link || rIdQr){
+        qrBlock += buildDocxParagraphXml('لمشاهدة الفيديو امسح الـ QR', { align: 'center', bold: true, size: 24, color: '0D5C46', spaceAfter: 60 });
+        if(rIdQr && qrImg){
+            qrBlock += buildDocxImageXml(rIdQr, nextDocPrId++, 150, 150, 'center');
+        }
+        if(payload.link){
+            qrBlock += buildDocxParagraphXml(payload.link, { align: 'center', size: 18, color: '2563EB', ltr: true, spaceAfter: 80 });
+        }
+    }
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+            xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+    <w:body>
+        ${buildDocxParagraphXml('الصفا الإنسانية — ALSAFA HUMANITY', { align: 'center', bold: true, size: 28, color: '0D5C46', spaceAfter: 40 })}
+        ${buildDocxParagraphXml('استمارة تقرير كفالة يتيم', { align: 'center', bold: true, size: 32, color: '1E3A8A', spaceAfter: 160 })}
+        ${p10Block}
+        ${tableXml}
+        ${extraPhotosBlock ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' + extraPhotosBlock : ''}
+        ${qrBlock}
+        <w:sectPr>
+            <w:pgSz w:w="11906" w:h="16838"/>
+            <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/>
+            <w:bidi/>
+        </w:sectPr>
+    </w:body>
+</w:document>`;
+
+    const extSet = new Set(mediaFiles.map(m => m.ext));
+    const mediaDefaults = Array.from(extSet).map(ext =>
+        `<Default Extension="${ext}" ContentType="${ext === 'png' ? 'image/png' : 'image/jpeg'}"/>`
+    ).join('');
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+    <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+    <Default Extension="xml" ContentType="application/xml"/>
+    ${mediaDefaults}
+    <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+    <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+    ${rels.map(r => `<Relationship Id="${r.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${r.target}"/>`).join('')}
+</Relationships>`;
+
+    zip.file('[Content_Types].xml', contentTypesXml);
+    zip.folder('_rels').file('.rels', rootRelsXml);
+    const wordFolder = zip.folder('word');
+    wordFolder.file('document.xml', documentXml);
+    wordFolder.folder('_rels').file('document.xml.rels', docRelsXml);
+    const mediaFolder = wordFolder.folder('media');
+    for(const m of mediaFiles){
+        mediaFolder.file(m.fname, m.bytes);
+    }
+
+    return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+function triggerBlobDownload(blob, filename){
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+
+async function generateSingleStatusWord(fn){
+    if(isBatchGeneratingPdfs) return;
+    isBatchGeneratingPdfs = true;
+    try{
+        let payload = (window.__statusEditDraft && String(window.__statusEditDraft.fileNumber) === String(fn).trim())
+            ? readEditedPayloadFromStatusForm(window.__statusEditDraft)
+            : await buildMergedPdfPayloadForNumber(fn);
+        showToast(`⏳ ${fn}.docx даярдалууда...`);
+        const blob = await buildOrphanReportDocxBlob(payload);
+        triggerBlobDownload(blob, `${String(fn).trim()}.docx`);
+        showToast(`✅ ${fn}.docx даярдалды!`);
+    }catch(err){
+        showToast(`❌ ${fn}: ${err.message || 'Word даярдоодо ката кетти'}`);
+    }finally{
+        isBatchGeneratingPdfs = false;
+    }
+}
+
+async function generateSelectedStatusWords(){
+    if(isBatchGeneratingPdfs) return;
+    const targets = Array.from(selectedStatusNumbers);
+    if(!targets.length) return;
+    isBatchGeneratingPdfs = true;
+    renderSelectionBar();
+    let okCount = 0;
+    for(let i = 0; i < targets.length; i++){
+        const fn = targets[i];
+        showToast(`⏳ Word даярдалууда: ${i + 1} / ${targets.length} (№ ${fn})`);
+        try{
+            const payload = await buildMergedPdfPayloadForNumber(fn);
+            const blob = await buildOrphanReportDocxBlob(payload);
+            triggerBlobDownload(blob, `${String(fn).trim()}.docx`);
+            okCount++;
+        }catch(err){}
+    }
+    isBatchGeneratingPdfs = false;
+    renderSelectionBar();
+    showToast(`✅ ${okCount} / ${targets.length} Word (.docx) файл даярдалды!`);
+}
+
+async function downloadWordForPdfRecord(id){
+    const rec = window.__takrirPdfCache.get(String(id));
+    if(!rec) return;
+    const fn = String(rec.fileNumber || '').trim();
+    try{
+        showToast(`⏳ ${fn}.docx даярдалууда...`);
+        const payload = await buildMergedPdfPayloadForNumber(fn);
+        const blob = await buildOrphanReportDocxBlob(payload);
+        triggerBlobDownload(blob, `${fn}.docx`);
+        showToast(`✅ ${fn}.docx даярдалды!`);
+    }catch(err){
+        showToast(`❌ ${err.message || 'Word даярдоодо ката кетти'}`);
+    }
+}
+
+async function generateFormWord(){
+    const fn = String(fileNumberInput?.value || '').trim();
+    if(!fn){
+        statusDiv.innerHTML = `<div class="error-message">⚠ Талааны толтуруңуз: <strong>رقم الملف (Файл №)</strong></div>`;
+        fileNumberInput?.focus();
+        return;
+    }
+    const getVal = (n) => String(form.querySelector(`[name="${n}"]`)?.value || '').trim();
+    const readPreviewSrc = (id) => {
+        const img = document.getElementById('preview_' + id)?.querySelector('img');
+        const src = img?.getAttribute('src') || '';
+        return src.startsWith('data:') ? src : '';
+    };
+    const payload = {
+        fileNumber: fn,
+        country: getVal('country') || 'قرغيزستان',
+        sponsor: getVal('sponsor'),
+        beneficiary: getVal('beneficiary'),
+        beneficiary_number: getVal('beneficiary_number'),
+        internal_number: getVal('internal_number'),
+        birth_date: getVal('birth_date'),
+        gender: getVal('gender'),
+        health: getVal('health'),
+        class_name: getVal('class'),
+        future_wish: getVal('future_wish'),
+        impact: getVal('impact'),
+        notes: getVal('notes'),
+        link: getVal('link'),
+        bundle: {
+            slots: {
+                photo10: readPreviewSrc('photo10'),
+                photo1:  readPreviewSrc('photo1'),
+                photo2:  readPreviewSrc('photo2'),
+                photo3:  readPreviewSrc('photo3')
+            }
+        }
+    };
+    const wBtn = document.getElementById('submitWordBtn');
+    if(wBtn) wBtn.disabled = true;
+    try{
+        statusDiv.innerHTML = `<div class="loading-message">⏳ ${escapeHTML(fn)}.docx даярдалууда...</div>`;
+        const blob = await buildOrphanReportDocxBlob(payload);
+        triggerBlobDownload(blob, `${fn}.docx`);
+        statusDiv.innerHTML = `<div class="success-message">✓ <strong>${escapeHTML(fn)}.docx</strong> Word файлы даярдалды!</div>`;
+    }catch(err){
+        statusDiv.innerHTML = `<div class="error-message">✕ ${escapeHTML(err.message || 'Word даярдоодо ката')}</div>`;
+    }finally{
+        if(wBtn) wBtn.disabled = false;
+    }
+}
+
 function validateStatusPdfPayload(payload){
     const requiredTextFields = [
         { key: 'fileNumber', elId: '', label: 'رقم الملف (Файл №)' },
@@ -4629,7 +5774,7 @@ async function generateSingleStatusPdf(fn){
         selectedStatusNumbers.delete(String(fn).trim());
         renderChatList();
         renderSelectionBar();
-        showToast(`✅ ${fn} PDF даярдалып, PDF ${takrirYear} бөлүмүнө өттү!`);
+        showToast(`✅ ${fn} PDF даярдалып, Бүткөндөр бөлүмүнө өттү!`);
         openPdfRecordView(rec.id);
     }catch(err){
         showToast(`❌ ${fn}: ${err.message || 'Ката кетти'}`);
@@ -4674,7 +5819,7 @@ async function generateSelectedStatusPdfs(){
     renderSelectionBar();
     renderChatList();
     if(failCount === 0){
-        showToast(`✅ ${okCount} PDF ийгиликтүү даярдалып, PDF ${takrirYear} бөлүмүнө өттү!`);
+        showToast(`✅ ${okCount} PDF даярдалып, Бүткөндөр бөлүмүнө өттү!`);
     }else{
         showToast(`⚠️ Даярдалды: ${okCount}, Ката: ${failCount} (${lastError})`);
     }
@@ -4682,12 +5827,17 @@ async function generateSelectedStatusPdfs(){
 
 async function openStatusItemDetailView(fileNumber, tabMode){
     const fn = String(fileNumber || '').trim();
+    if(tabMode === 'ready_pdf' || tabMode === 'no_pdf'){
+        markItemAsRead(tabMode, fn);
+        renderChatList();
+    }
     currentFileId = "status-detail-" + fn;
     document.getElementById("mainTitle").textContent = fn;
     const subLabel = tabMode === 'ready_pdf' ? `Готов в PDF (${takrirYear})`
         : (tabMode === 'no_pdf' ? `Нету PDF (${takrirYear - 1} жок)`
         : (tabMode === 'no_photo' ? 'Нету фото'
-        : (tabMode === 'no_video' ? 'Нету видео' : 'Текшерүү')));
+        : (tabMode === 'no_video' ? 'Нету видео'
+        : (tabMode === 'munaffaz' ? 'Мунаффаз' : 'Текшерүү'))));
     document.getElementById("mainSubtitle").textContent = subLabel;
     document.getElementById("appShell").classList.add("file-open","chat-open");
     ['headerLinkBtn','headerQrBtn','headerShareBtn'].forEach(elId=>{const el=document.getElementById(elId);if(el)el.style.display='none';});
@@ -4739,11 +5889,14 @@ async function openStatusItemDetailView(fileNumber, tabMode){
           <button type="button" class="clean-back-btn" onclick="showWelcome()">← Артка</button>
           <div class="clean-file-top-actions">
             <button type="button" id="statusFullscreenBtn" onclick="toggleStatusFullscreen()">${isFsNow ? '🗗 Кичирейтүү' : '⛶ Чоңойтуу'}</button>
-            <button type="button" id="statusEditToggleBtn" onclick="toggleStatusDetailEdit()">✏️ Оңдоо</button>
+            ${(tabMode === 'ready_pdf' || tabMode === 'no_pdf' || tabMode === 'excel') ? `<button type="button" id="statusEditToggleBtn" onclick="toggleStatusDetailEdit()">✏️ Оңдоо</button>` : ''}
+            ${(tabMode === 'ready_pdf' || tabMode === 'no_pdf') ? `<button type="button" style="background:#f59e0b;color:#fff;" onclick="moveToMunaffaz('${escapeAttr(fn)}')">📌 Мунаффаз</button>` : ''}
+            ${tabMode === 'munaffaz' ? `<button type="button" style="background:#64748b;color:#fff;" onclick="restoreFromMunaffaz('${escapeAttr(fn)}')">↩️ Кайтаруу</button>` : ''}
             <button type="button" class="pdf-use-btn" onclick="generateSingleStatusPdf('${escapeAttr(fn)}')">📄 PDF даярдоо</button>
+            <button type="button" class="pdf-use-btn" style="background:#0f766e;" onclick="generateSingleStatusWord('${escapeAttr(fn)}')">📝 Word даярдоо</button>
           </div>
         </div>
-        <div class="clean-file-number">${escapeHTML(fn)} <span>${payload.beneficiary ? '— ' + escapeHTML(payload.beneficiary) : ''}</span></div>
+        <div class="clean-file-number">${escapeHTML(fn)}${payload.sponsor ? ` — <span style="color:inherit;font-size:20px;font-weight:700;">${escapeHTML(payload.sponsor)}</span>` : ''} <span>${payload.beneficiary ? ' (' + escapeHTML(payload.beneficiary) + ')' : ''}</span></div>
         <div id="statusValidationMsg" style="width:100%;max-width:760px;"></div>
 
         <div id="statusSplitWorkspace" class="status-split-workspace">
@@ -4782,9 +5935,12 @@ async function openStatusItemDetailView(fileNumber, tabMode){
                         <div class="status-edit-field full"><label>أثر الكفالة (Кафалаттын таасири)</label><textarea id="se_impact" rows="2">${escapeHTML(payload.impact || '')}</textarea></div>
                         <div class="status-edit-field full"><label>ملاحظات المشرف (Мушрифтин эскертүүсү)</label><textarea id="se_notes" rows="2">${escapeHTML(payload.notes || '')}</textarea></div>
                     </div>
-                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-start;">
+                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;align-items:center;">
+                        <button type="button" style="border:0;border-radius:10px;padding:10px 20px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer;" onclick="saveStatusDetailEdits('${escapeAttr(fn)}')">💾 Сактоо</button>
                         <button type="button" class="pdf-use-btn" style="border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;" onclick="generateSingleStatusPdf('${escapeAttr(fn)}')">📄 PDF даярдоо</button>
+                        <button type="button" class="pdf-use-btn" style="border:0;border-radius:10px;padding:10px 20px;font-weight:700;background:#0f766e;cursor:pointer;" onclick="generateSingleStatusWord('${escapeAttr(fn)}')">📝 Word даярдоо</button>
                         <button type="button" style="border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:#e2e8f0;color:#111827;cursor:pointer;" onclick="toggleStatusDetailEdit()">Жабуу</button>
+                        <span id="statusSavedBadge" style="display:none;font-size:12px;font-weight:700;color:#15803d;background:#dcfce7;padding:5px 10px;border-radius:12px;">✓ Сохранено</span>
                     </div>
                 </div>
             </div>
@@ -4798,6 +5954,129 @@ async function openStatusItemDetailView(fileNumber, tabMode){
     renderStatusPhotoGalleryCards();
 }
 
+function upsertExcelRowFields(fileNumber, fieldsObj){
+    const fn = String(fileNumber || '').trim();
+    if(!fn) return;
+    const rows = getStoredExcelRows();
+    let idx = rows.findIndex(r => getExcelField(r, 'file_number') === fn);
+    let row = idx >= 0 ? { ...rows[idx] } : {};
+
+    const defaultHeaders = {
+        file_number: 'رقم الملف',
+        sponsor: 'اسم الكافل',
+        beneficiary: 'اسم اليتيم',
+        beneficiary_number: 'رقم الكافل',
+        internal_number: 'الرقم الداخلي',
+        birth_date: 'تاريخ الميلاد',
+        gender: 'الجنس',
+        health: 'الحالة الصحية',
+        class_name: 'الصف',
+        future_wish: 'أمنية المستقبل',
+        impact: 'أثر الكفالة',
+        notes: 'ملاحظات المشرف',
+        link: 'الرابط'
+    };
+
+    const setField = (fieldKey, val) => {
+        const col = findColumn(row, fieldKey) || defaultHeaders[fieldKey];
+        row[col] = val;
+    };
+
+    setField('file_number', fn);
+    Object.keys(fieldsObj).forEach(k => {
+        if(defaultHeaders[k]) setField(k, fieldsObj[k] ?? '');
+    });
+
+    if(idx >= 0) rows[idx] = row;
+    else rows.unshift(row);
+
+    localStorage.setItem(EXCEL_STORAGE_KEY, JSON.stringify(rows));
+    const excelStatusEl = document.getElementById('excelStatus');
+    if(excelStatusEl) excelStatusEl.textContent = rows.length ? `Excel базасында ${rows.length} жазуу бар.` : 'Excel базасы жүктөлгөн эмес.';
+    const excelCnt = document.getElementById('filterExcelCount');
+    if(excelCnt) excelCnt.textContent = rows.length;
+}
+
+async function saveStatusDetailEdits(fn){
+    const key = String(fn || '').trim();
+    if(!key || !window.__statusEditDraft) return;
+    const updated = readEditedPayloadFromStatusForm(window.__statusEditDraft);
+    window.__statusEditDraft = updated;
+
+    upsertExcelRowFields(key, {
+        sponsor: updated.sponsor || '',
+        beneficiary: updated.beneficiary || '',
+        beneficiary_number: updated.beneficiary_number || '',
+        internal_number: updated.internal_number || '',
+        birth_date: updated.birth_date || '',
+        gender: updated.gender || '',
+        health: updated.health || '',
+        class_name: updated.class_name || '',
+        future_wish: updated.future_wish || '',
+        impact: updated.impact || '',
+        notes: updated.notes || '',
+        link: updated.link || ''
+    });
+
+    saveManualEditForNumber(key, {
+        sponsor: updated.sponsor || '',
+        beneficiary: updated.beneficiary || '',
+        beneficiary_number: updated.beneficiary_number || '',
+        internal_number: updated.internal_number || '',
+        birth_date: updated.birth_date || '',
+        gender: updated.gender || '',
+        health: updated.health || '',
+        class_name: updated.class_name || '',
+        future_wish: updated.future_wish || '',
+        impact: updated.impact || '',
+        notes: updated.notes || '',
+        link: updated.link || ''
+    });
+
+    const oldYear = Number(takrirYear) - 1;
+    const oldPdfRec = await idbGetPdfRecord(oldYear, key);
+    if(oldPdfRec){
+        await idbPutPdfRecord({
+            ...oldPdfRec,
+            extracted: {
+                ...(oldPdfRec.extracted || {}),
+                gender: updated.gender || '',
+                health: updated.health || '',
+                birth_date: updated.birth_date || '',
+                future_wish: updated.future_wish || '',
+                saved_class_name: updated.class_name || '',
+                class_raw: '',
+                source: 'manual_edit',
+                parserVersion: 5
+            }
+        });
+    }
+
+    const viewCard = document.getElementById('statusDetailViewCard');
+    if(viewCard){
+        viewCard.innerHTML = `<h4>📋 Текшерүү (Сакталган маалымат):</h4>
+            <div class="pdf-extracted-grid">
+                <div class="pdf-extracted-item"><b>اسم الكافل (Кафилдин аты)</b><span>${escapeHTML(updated.sponsor || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>اسم اليتيم (Жетимдин аты)</b><span>${escapeHTML(updated.beneficiary || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>رقم الكافل (Кафилдин номери)</b><span>${escapeHTML(updated.beneficiary_number || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>الرقم الداخلي (Ички номери)</b><span>${escapeHTML(updated.internal_number || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>تاريخ الميلاد (Туулган күнү)</b><span>${escapeHTML(updated.birth_date || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>الجنس (Жынысы)</b><span>${escapeHTML(updated.gender || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>الحالة الصحية (Ден соолугу)</b><span>${escapeHTML(updated.health || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>أدرس في الصف (Класс)</b><span>${escapeHTML(updated.class_name || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>أمنية المستقبل (Келечектеги кыялы)</b><span>${escapeHTML(updated.future_wish || '—')}</span></div>
+                <div class="pdf-extracted-item"><b>رابط الفيديو (Шилтеме)</b><span style="word-break:break-all;font-size:11px;">${escapeHTML(updated.link || 'Жок')}</span></div>
+                <div class="pdf-extracted-item" style="grid-column:span 2;"><b>أثر الكفالة (Кафалаттын таасири)</b><span>${escapeHTML(updated.impact || '—')}</span></div>
+                <div class="pdf-extracted-item" style="grid-column:span 2;"><b>ملاحظات المشرف (Мушрифтин эскертүүсү)</b><span>${escapeHTML(updated.notes || '—')}</span></div>
+            </div>`;
+    }
+
+    const badge = document.getElementById('statusSavedBadge');
+    if(badge) badge.style.display = 'inline-block';
+    renderChatList();
+    showToast('✅ Сохранено! Маалымат сакталды');
+}
+
 function openFileNumberInPdfMaker(fileNum){
     const numEl = document.getElementById('fileNumber');
     if(numEl){
@@ -4809,20 +6088,36 @@ function openFileNumberInPdfMaker(fileNum){
     }
 }
 
-function downloadPdfRecord(id){
+async function downloadPdfRecord(id){
     const rec = window.__takrirPdfCache.get(String(id));
     if(!rec) return;
+    const cleanNum = String(rec.fileNumber || 'file').trim();
+    const targetName = `${cleanNum}.pdf`;
     if(rec.blob){
         const u = URL.createObjectURL(rec.blob);
         const a = document.createElement('a');
         a.href = u;
-        a.download = rec.fileName || `${rec.fileNumber}_${rec.year}.pdf`;
+        a.download = targetName;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(()=>URL.revokeObjectURL(u), 30000);
     }else if(rec.downloadUrl){
-        window.open(rec.downloadUrl, '_blank');
+        try{
+            const res = await fetch(rec.downloadUrl);
+            if(!res.ok) throw new Error('download error');
+            const blob = await res.blob();
+            const u = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = u;
+            a.download = targetName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(()=>URL.revokeObjectURL(u), 30000);
+        }catch(e){
+            window.open(rec.downloadUrl, '_blank');
+        }
     }
 }
 
@@ -4862,6 +6157,7 @@ function showWelcome(){
     selectedFileIds.clear(); selectedImportNumbers.clear(); selectedPdfIds.clear(); selectedStatusNumbers.clear();
     selectionMode=false; document.getElementById("selectionBar")?.remove();
     currentFileId=null;
+    document.title="Такрир — PDF жана QR-код жасоо";
     document.getElementById("appShell").classList.remove("file-open","chat-open","status-fullscreen");
     ['headerLinkBtn','headerQrBtn','headerShareBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
     document.getElementById("mainTitle").textContent="Такрир";
@@ -5087,6 +6383,14 @@ function selectTakrirYear(y){
  renderChatList();
 }
 function setFileFilter(f){
+    if(f==='pdf_maker'){
+        if(fileFilter !== 'pdf_maker') window.__prevFileFilterBeforePdfMaker = fileFilter;
+        fileFilter='pdf_maker';
+        closePlusMediaChooser();
+        switchAppMode('pdf');
+        return;
+    }
+    window.__prevFileFilterBeforePdfMaker = f;
     fileFilter=f;
     localStorage.setItem('takrir_filter',f);
     selectedImportNumbers.clear();
@@ -5098,6 +6402,13 @@ function setFileFilter(f){
     closePlusMediaChooser();
     syncPlusChooserButtonsForFilter();
     renderChatList();
+    if(f==='pdf_new'){
+        syncAllPdf2027ToExcel(false);
+    }
+    if(f==='excel'){
+        syncAllPdf2027ToExcel(false);
+        openExcelSpreadsheetView();
+    }
 }
 function getBulkNumbers(){try{return JSON.parse(localStorage.getItem('takrir_bulk_numbers_'+takrirYear)||'[]').map(String).filter(Boolean)}catch(e){return []}}
 function saveBulkNumbers(a){localStorage.setItem('takrir_bulk_numbers_'+takrirYear,JSON.stringify(Array.from(new Set(a.map(String).filter(Boolean)))))}
@@ -5121,7 +6432,8 @@ function getNewPdfNumberSet(){
 
 function getDisplayFiles(){
   const newPdfSet=getNewPdfNumberSet();
-  let files=getFiles().filter(f=>f.type!=="photo_import" && Number(f.year||takrirYear)===Number(takrirYear) && !newPdfSet.has(String(f.number||'').trim()));
+  const munSet=getMunaffazSet();
+  let files=getFiles().filter(f=>f.type!=="photo_import" && Number(f.year||takrirYear)===Number(takrirYear) && !newPdfSet.has(String(f.number||'').trim()) && !munSet.has(String(f.number||'').trim()));
   const active=window.takrirActiveCurator||'';
   if(active) files=files.filter(f=>String(f.curator||'')===active);
   const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
@@ -5152,7 +6464,9 @@ function getPdfStatusLists(){
   const noPdfList=[];
   const noPhotoList=[];
   const noVideoList=[];
+  const munaffazList=[];
   const excludedSet=getStatusExcludedSet();
+  const munaffazSet=getMunaffazSet();
 
   for(const fn of candidateSet){
     if(!fn) continue;
@@ -5169,6 +6483,11 @@ function getPdfStatusLists(){
     const oldPdfRec=oldPdfMap.get(fn)||null;
     const hasLink=Boolean((videoFile && String(videoFile.url||'').trim()) || getExcelField(excelRow,'link'));
 
+    if(munaffazSet.has(fn)){
+      munaffazList.push({ fileNumber: fn, videoFile, pdfRec: oldPdfRec, excelRow, bundle });
+      continue;
+    }
+
     if(hasVideo && hasPhoto){
       if(oldPdfRec && hasLink){
         readyList.push({ fileNumber: fn, videoFile, pdfRec: oldPdfRec, excelRow, bundle });
@@ -5181,19 +6500,31 @@ function getPdfStatusLists(){
       noVideoList.push({ fileNumber: fn, videoFile: null, pdfRec: oldPdfRec, excelRow, bundle });
     }
   }
-  return { readyList, noPdfList, noPhotoList, noVideoList };
+  for(const fn of munaffazSet){
+    if(!fn || newPdfMap.has(fn) || excludedSet.has(fn)) continue;
+    if(munaffazList.some(x=>x.fileNumber===fn)) continue;
+    const excelRow=findExcelPerson(fn);
+    const videoFile=videoMap.get(fn)||null;
+    const bundle=getPhotoBundleForFileNumber(fn);
+    const oldPdfRec=oldPdfMap.get(fn)||null;
+    munaffazList.push({ fileNumber: fn, videoFile, pdfRec: oldPdfRec, excelRow, bundle });
+  }
+  return { readyList, noPdfList, noPhotoList, noVideoList, munaffazList };
 }
 
 function renderChatList(){
   const list=document.getElementById('chatList'); if(!list)return;
   const active=window.takrirActiveCurator||'';
-  const oldPdfs=getPdfRecordsForYear(takrirYear - 1);
-  const newPdfs=getPdfRecordsForYear(takrirYear);
-  const newPdfSet=new Set(newPdfs.map(r=>String(r.fileNumber||'').trim()).filter(Boolean));
-  const allCuratorFiles=getFiles().filter(f=>f.type!=="photo_import" && Number(f.year||takrirYear)===Number(takrirYear) && (!active || String(f.curator||'')===active) && !newPdfSet.has(String(f.number||'').trim()));
-  const bulk=getBulkNumbers().filter(n=>!newPdfSet.has(String(n||'').trim()));
+  const munSet=getMunaffazSet();
+  const oldPdfs=getPdfRecordsForYear(takrirYear - 1).filter(r=>!munSet.has(String(r.fileNumber||'').trim()));
+  const allCurrentYearPdfs=getPdfRecordsForYear(takrirYear);
+  const finishedPdfs=allCurrentYearPdfs.filter(r=>r.stage==='finished');
+  const newPdfs=allCurrentYearPdfs.filter(r=>r.stage!=='finished');
+  const newPdfSet=new Set(allCurrentYearPdfs.map(r=>String(r.fileNumber||'').trim()).filter(Boolean));
+  const allCuratorFiles=getFiles().filter(f=>f.type!=="photo_import" && Number(f.year||takrirYear)===Number(takrirYear) && (!active || String(f.curator||'')===active) && !newPdfSet.has(String(f.number||'').trim()) && !munSet.has(String(f.number||'').trim()));
+  const bulk=getBulkNumbers().filter(n=>!newPdfSet.has(String(n||'').trim()) && !munSet.has(String(n||'').trim()));
   const excelRows=typeof getStoredExcelRows==='function' ? getStoredExcelRows() : [];
-  const { readyList, noPdfList, noPhotoList, noVideoList } = getPdfStatusLists();
+  const { readyList, noPdfList, noPhotoList, noVideoList, munaffazList } = getPdfStatusLists();
 
   document.getElementById('filterAllCount').textContent=allCuratorFiles.length;
   const excelCnt=document.getElementById('filterExcelCount'); if(excelCnt) excelCnt.textContent=excelRows.length;
@@ -5205,7 +6536,11 @@ function renderChatList(){
   const noPdfCnt=document.getElementById('filterNoPdfCount'); if(noPdfCnt) noPdfCnt.textContent=noPdfList.length;
   const noPhotoCnt=document.getElementById('filterNoPhotoCount'); if(noPhotoCnt) noPhotoCnt.textContent=noPhotoList.length;
   const noVideoCnt=document.getElementById('filterNoVideoCount'); if(noVideoCnt) noVideoCnt.textContent=noVideoList.length;
+  const readSetForCounts=getReadItemsSet();
+  const unreadFinishedCount=finishedPdfs.filter(r=>{const k=String(r.fileNumber||'').trim();return k && !readSetForCounts.has('finished:'+k);}).length;
+  const finCnt=document.getElementById('filterFinishedCount'); if(finCnt) finCnt.textContent=unreadFinishedCount;
   const newCnt=document.getElementById('filterPdfNewCount'); if(newCnt) newCnt.textContent=newPdfs.length;
+  const munCnt=document.getElementById('filterMunaffazCount'); if(munCnt) munCnt.textContent=munaffazList.length;
 
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===fileFilter));
   const bulkBtn=document.getElementById('bulkAddBtn'); if(bulkBtn)bulkBtn.style.display=fileFilter==='import'?'flex':'none';
@@ -5218,44 +6553,34 @@ function renderChatList(){
       <button type="button" class="excel-tab-btn exp" onclick="document.getElementById('excelExportBtn').click()">📤 Экспорт</button>
       <button type="button" class="excel-tab-btn del" onclick="document.getElementById('excelDeleteBtn').click()">🗑 Өчүрүү</button>
     </div>`;
-    const filteredExcel=excelRows.filter(r=>{
-      if(!q) return true;
-      const fn=getExcelField(r,'file_number').toLowerCase();
-      const ben=getExcelField(r,'beneficiary').toLowerCase();
-      return fn.includes(q) || ben.includes(q);
-    });
-    if(!filteredExcel.length){
-      list.innerHTML=toolbar+`<div style="padding:28px;text-align:center;color:#667781">${excelRows.length ? 'Издөө боюнча табылган жок' : 'Excel базасы жүктөлгөн эмес'}</div>`;
-      return;
+    list.innerHTML=toolbar+`<div style="padding:22px 16px;text-align:center;color:#667781;line-height:1.6;">
+      <div style="font-size:28px;margin-bottom:8px;">📊</div>
+      <b>Excel таблицасы (${excelRows.length} сап)</b><br>
+      <span style="font-size:12px;">Оң тараптагы таблицадан түз оңдосоңуз, дароо сакталат.</span><br>
+      <button type="button" class="settings-button" style="margin-top:12px;" onclick="openExcelSpreadsheetView()">📊 Таблицаны ачуу</button>
+    </div>`;
+    if(currentFileId === 'excel-sheet-view' || !currentFileId){
+      openExcelSpreadsheetView(true);
     }
-    list.innerHTML=toolbar+filteredExcel.map(r=>{
-      const fn=getExcelField(r,'file_number');
-      const ben=getExcelField(r,'beneficiary');
-      const sp=getExcelField(r,'sponsor');
-      const cls=getExcelField(r,'class_name');
-      const sub=[sp ? `Кафил: ${sp}` : '', cls ? `Класс: ${cls}` : ''].filter(Boolean).join(' • ') || 'Excel жазуусу';
-      return `<div class="chat-item" onclick="openExcelPersonDetailView('${escapeAttr(fn)}')">
-        <div class="chat-avatar person-avatar"><span>${escapeHTML(fn)}</span></div>
-        <div class="chat-body">
-          <div class="chat-top"><div class="chat-name">${escapeHTML(fn)}${ben ? ` <span style="font-size:12px;font-weight:500;color:#667781">— ${escapeHTML(ben)}</span>` : ''}</div><div class="chat-time">Excel</div></div>
-          <div class="chat-preview">${escapeHTML(sub)}</div>
-        </div>
-      </div>`;
-    }).join('');
     return;
   }
 
-  if(fileFilter==='pdf_old' || fileFilter==='pdf_new'){
+  if(fileFilter==='pdf_old' || fileFilter==='finished' || fileFilter==='pdf_new'){
     const targetYear = (fileFilter==='pdf_old') ? (takrirYear - 1) : takrirYear;
-    const rows = (fileFilter==='pdf_old' ? oldPdfs : newPdfs).filter(r =>
+    const sourcePdfList = fileFilter==='pdf_old' ? oldPdfs : (fileFilter==='finished' ? finishedPdfs : newPdfs);
+    const emptyLabel = fileFilter==='finished' ? 'Бүткөндөр тизмеси бош' : `PDF ${targetYear} тизмеси бош`;
+    const rows = sourcePdfList.filter(r =>
         !q || String(r.fileNumber||'').toLowerCase().includes(q) || String(r.fileName||'').toLowerCase().includes(q)
     );
     if(!rows.length){
-        list.innerHTML=`<div style="padding:28px;text-align:center;color:#667781">PDF ${targetYear} тизмеси бош</div>`;
+        list.innerHTML=`<div style="padding:28px;text-align:center;color:#667781">${emptyLabel}</div>`;
         return;
     }
+    const readSetPdf = getReadItemsSet();
     list.innerHTML=rows.map(rec=>{
         const idStr=String(rec.id);
+        const fnKey=String(rec.fileNumber||'').trim();
+        const isUnreadPdfNew = (fileFilter==='pdf_new' || fileFilter==='finished') && fnKey && !readSetPdf.has(fileFilter+':'+fnKey);
         const checked=selectedPdfIds.has(idStr);
         const progress=rec.uploading?Math.max(0,Math.min(100,Number(rec.uploadProgress||0))):100;
         const prog=rec.uploading?`<div class="row-upload"><div class="row-upload-bar" style="width:${progress}%"></div><span>${progress}%</span></div>`:'';
@@ -5267,13 +6592,23 @@ function renderChatList(){
             const bits = [ex.gender, ex.class_raw ? `الصف:${ex.class_raw}` : '', ex.health, ex.birth_date].filter(Boolean);
             if(bits.length) previewSub = bits.join(' • ');
         }
-        return `<div class="chat-item ${checked?'selected-row':''}" onclick="openPdfRecordView('${escapeAttr(idStr)}')">
+        const exRowPdf = typeof findExcelPerson === 'function' ? findExcelPerson(rec.fileNumber) : null;
+        const pdfSponsor = exRowPdf ? getExcelField(exRowPdf, 'sponsor') : '';
+        const pdfSponsorNum = (fileFilter==='finished' && exRowPdf) ? getExcelField(exRowPdf, 'beneficiary_number') : '';
+        const pdfChildName = (fileFilter==='finished' && exRowPdf) ? getExcelField(exRowPdf, 'beneficiary') : '';
+        const copyIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+        const copySponsorBtn = (fileFilter==='finished' && pdfSponsorNum)
+            ? `<button type="button" class="row-copy-btn" title="Кафил номерин көчүрүү" onclick="event.stopPropagation();copyText('${escapeAttr(pdfSponsorNum)}')">${copyIconSvg}</button>`
+            : '';
+        return `<div class="chat-item ${isUnreadPdfNew?'unread':''} ${checked?'selected-row':''}" onclick="openPdfRecordView('${escapeAttr(idStr)}')">
           <div class="chat-avatar person-avatar pdf-avatar"><span>${escapeHTML(String(rec.fileNumber||''))}</span></div>
           <div class="chat-body">
-            <div class="chat-top"><div class="chat-name">${escapeHTML(rec.fileNumber)}</div><div class="chat-time">${escapeHTML(rec.date||String(rec.year))}</div></div>
-            <div class="chat-preview">${escapeHTML(previewSub)}</div>${prog}
+            <div class="chat-top"><div class="chat-name"><span>${escapeHTML(rec.fileNumber)}</span>${isUnreadPdfNew?'<span class="unread-badge">1</span>':''}${pdfSponsorNum?`<span style="font-weight:700;color:inherit;margin-left:4px;">${escapeHTML(pdfSponsorNum)}</span>`:''}</div><div class="chat-time">${escapeHTML(rec.date||String(rec.year))}</div></div>
+            ${pdfSponsor ? `<div class="chat-sponsor-name">${escapeHTML(pdfSponsor)}</div>` : ''}
+            <div class="chat-preview">${escapeHTML(previewSub)}${pdfChildName?`<span class="chat-child-brown">${escapeHTML(pdfChildName)}</span>`:''}</div>${prog}
           </div>
           <div class="row-right-controls">
+            ${copySponsorBtn}
             <button type="button" class="row-circle-check ${checked?'checked':''}" title="Тандоо" onclick="event.stopPropagation();togglePdfSelection('${escapeAttr(idStr)}')">${checked?'✓':''}</button>
             <button type="button" class="row-trash-btn" title="Өчүрүү" onclick="event.stopPropagation();deleteSinglePdfRecord('${escapeAttr(idStr)}')">🗑</button>
           </div>
@@ -5282,27 +6617,33 @@ function renderChatList(){
     return;
   }
 
-  if(fileFilter==='ready_pdf' || fileFilter==='no_pdf' || fileFilter==='no_photo' || fileFilter==='no_video'){
+  if(fileFilter==='ready_pdf' || fileFilter==='no_pdf' || fileFilter==='no_photo' || fileFilter==='no_video' || fileFilter==='munaffaz'){
     const isReadyTab=(fileFilter==='ready_pdf');
+    const isMunaffazTab=(fileFilter==='munaffaz');
     const sourceRows=isReadyTab ? readyList
       : (fileFilter==='no_pdf' ? noPdfList
-      : (fileFilter==='no_photo' ? noPhotoList : noVideoList));
+      : (fileFilter==='no_photo' ? noPhotoList
+      : (fileFilter==='no_video' ? noVideoList : munaffazList)));
     const emptyMsg=isReadyTab ? 'готов в пдф тизмеси бош'
       : (fileFilter==='no_pdf' ? 'нету пдф тизмеси бош'
-      : (fileFilter==='no_photo' ? 'нету фото тизмеси бош' : 'нету видео тизмеси бош'));
+      : (fileFilter==='no_photo' ? 'нету фото тизмеси бош'
+      : (fileFilter==='no_video' ? 'нету видео тизмеси бош' : 'Мунаффаз тизмеси бош')));
     const rows=sourceRows.filter(item=>{
       if(!q) return true;
       const fn=String(item.fileNumber||'').toLowerCase();
-      const ben=getExcelField(item.excelRow,'beneficiary').toLowerCase();
+      const ben=item.excelRow ? getExcelField(item.excelRow,'beneficiary').toLowerCase() : '';
       return fn.includes(q) || ben.includes(q);
     });
     if(!rows.length){
       list.innerHTML=`<div style="padding:28px;text-align:center;color:#667781">${emptyMsg}</div>`;
       return;
     }
+    const readSetStatus = getReadItemsSet();
     list.innerHTML=rows.map(item=>{
       const fn=String(item.fileNumber||'').trim();
-      const benName=getExcelField(item.excelRow,'beneficiary');
+      const isUnreadStatus = (fileFilter==='ready_pdf' || fileFilter==='no_pdf') && fn && !readSetStatus.has(fileFilter+':'+fn);
+      const sponsorName=item.excelRow ? getExcelField(item.excelRow,'sponsor') : '';
+      const benName=item.excelRow ? getExcelField(item.excelRow,'beneficiary') : '';
       const pCount=item.bundle?.photos?.length||0;
       const hasOldPdf=Boolean(item.pdfRec);
       let subText='';
@@ -5316,16 +6657,20 @@ function renderChatList(){
       }else if(fileFilter==='no_photo'){
         subText=`Видео • Excel • Фото жок${hasOldPdf ? ' • PDF '+(takrirYear - 1) : ''}`;
         badgeText='📷 Фото жок';
-      }else{
+      }else if(fileFilter==='no_video'){
         subText=`Фото (${pCount}) • Excel • Видео жок${hasOldPdf ? ' • PDF '+(takrirYear - 1) : ''}`;
         badgeText='🎥 Видео жок';
+      }else{
+        subText=`Мунаффаз • Фото (${pCount})${item.videoFile ? ' • Видео' : ''}${hasOldPdf ? ' • PDF '+(takrirYear - 1) : ''}`;
+        badgeText='📌 Мунаффаз';
       }
       const checked=selectedStatusNumbers.has(fn);
       const clickHandler=`openStatusItemDetailView('${escapeAttr(fn)}', '${escapeAttr(fileFilter)}')`;
-      return `<div class="chat-item ${checked?'selected-row':''}" onclick="${clickHandler}">
-        <div class="chat-avatar person-avatar ${isReadyTab ? 'pdf-avatar' : ''}"><span>${escapeHTML(fn)}</span></div>
+      return `<div class="chat-item ${isUnreadStatus?'unread':''} ${checked?'selected-row':''}" onclick="${clickHandler}">
+        <div class="chat-avatar person-avatar ${(isReadyTab || isMunaffazTab) ? 'pdf-avatar' : ''}"><span>${escapeHTML(fn)}</span></div>
         <div class="chat-body">
-          <div class="chat-top"><div class="chat-name">${escapeHTML(fn)}${benName ? ` <span style="font-size:12px;font-weight:500;color:#667781">— ${escapeHTML(benName)}</span>` : ''}</div><div class="chat-time">${badgeText}</div></div>
+          <div class="chat-top"><div class="chat-name">${escapeHTML(fn)}${isUnreadStatus?'<span class="unread-badge">1</span>':''}${benName ? ` <span style="font-size:12px;font-weight:500;color:#667781">— ${escapeHTML(benName)}</span>` : ''}</div><div class="chat-time">${badgeText}</div></div>
+          ${sponsorName ? `<div class="chat-sponsor-name">${escapeHTML(sponsorName)}</div>` : ''}
           <div class="chat-preview">${escapeHTML(subText)}</div>
         </div>
         <div class="row-right-controls">
@@ -5346,10 +6691,13 @@ function renderChatList(){
       const bundle=getPhotoBundleForFileNumber(key);
       const pCount=bundle?.photos?.length||0;
       const subText=pCount?`Сүрөттөр: ${pCount} даана сакталган`:'Киргизилген номер';
+      const exRowImp = typeof findExcelPerson === 'function' ? findExcelPerson(key) : null;
+      const impSponsor = exRowImp ? getExcelField(exRowImp, 'sponsor') : '';
       return `<div class="chat-item ${checked?'selected-row':''}" onclick="openPhotoBundleView('${escapeAttr(key)}')">
         <div class="chat-avatar person-avatar"><span>${escapeHTML(key)}</span></div>
         <div class="chat-body">
           <div class="chat-top"><div class="chat-name">${escapeHTML(key)}</div><div class="chat-time">${takrirYear}</div></div>
+          ${impSponsor ? `<div class="chat-sponsor-name">${escapeHTML(impSponsor)}</div>` : ''}
           <div class="chat-preview">${escapeHTML(subText)}</div>
         </div>
         <div class="row-right-controls">
@@ -5368,7 +6716,7 @@ function renderChatList(){
     const checked=selectedFileIds.has(idStr);
     const progress=file.uploading?Math.max(0,Math.min(100,Number(file.uploadProgress||0))):100;
     const prog=progress<100?`<div class="row-upload"><div class="row-upload-bar" style="width:${progress}%"></div><span>${progress}%</span></div>`:'';
-    return `<div class="chat-item ${file.unread?'unread':''} ${checked?'selected-row':''}"
+    return `<div class="chat-item ${checked?'selected-row':''}"
       data-file-id="${escapeAttr(file.id)}"
       onpointerdown="handleChatPointerDown(event,'${escapeAttr(file.id)}')"
       onpointerup="handleChatPointerUp(event,'${escapeAttr(file.id)}')"
@@ -5376,7 +6724,8 @@ function renderChatList(){
       onclick="handleChatClick(event,'${escapeAttr(file.id)}')">
       <div class="chat-avatar person-avatar"><span>${escapeHTML(String(file.number||''))}</span></div>
       <div class="chat-body">
-        <div class="chat-top"><div class="chat-name">${escapeHTML(file.number)}${file.unread?'<span class="unread-badge">1</span>':''}</div><div class="chat-time">${escapeHTML(file.date||'')}</div></div>
+        <div class="chat-top"><div class="chat-name">${escapeHTML(file.number)}</div><div class="chat-time">${escapeHTML(file.date||'')}</div></div>
+        ${(() => { const ex = typeof findExcelPerson === 'function' ? findExcelPerson(file.number) : null; const sp = ex ? getExcelField(ex, 'sponsor') : ''; return sp ? `<div class="chat-sponsor-name">${escapeHTML(sp)}</div>` : ''; })()}
         <div class="chat-preview">${escapeHTML(file.name||'Видео')}${file.uploading?' • Жүктөлүүдө':''}</div>${prog}
       </div>
       <div class="row-right-controls">
@@ -5588,7 +6937,7 @@ window.closeAnalytics=function(){document.getElementById('analyticsModal').style
   window.takrirDeleteCurator=function(name){
     const target=String(name||'').trim();
     if(!target)return;
-    if(!confirm('«'+target+'» кураторун тизмеден өчүрөсүзбү? (Бул куратордун файлдары өчпөйт)'))return;
+    if(window.__confirmDelCurator!==target){window.__confirmDelCurator=target;showToast('Өчүрүү үчүн «'+target+'» баскычын дагы бир басыңыз');setTimeout(()=>{if(window.__confirmDelCurator===target)window.__confirmDelCurator='';},4000);return;}window.__confirmDelCurator='';
     const names=loadCurators().filter(n=>n!==target);
     saveCurators(names);
     if(window.takrirActiveCurator===target){
@@ -5913,23 +7262,14 @@ form.onsubmit = async (e) => {
         birth_date: (form.querySelector('[name="birth_date"]')?.value || '').trim(),
         future_wish: (form.querySelector('[name="future_wish"]')?.value || '').trim(),
         source: 'form',
-        parserVersion: 4
+        parserVersion: 5
     };
     const capturedBeneficiary = (form.querySelector('[name="beneficiary"]')?.value || '').trim();
 
     const formData = new FormData(form);
-    const controller = new AbortController();
-    const fetchTimer = setTimeout(() => controller.abort(), 60000);
     try {
-        const res = await fetch('/api/generate', { method: 'POST', body: formData, signal: controller.signal });
-        clearTimeout(fetchTimer);
-        const rawText = await res.text();
-        let data;
-        try {
-            data = JSON.parse(rawText);
-        } catch (_) {
-            throw new Error(`Сервер катасы (${res.status})`);
-        }
+        const res = await fetch('/api/generate', { method: 'POST', body: formData });
+        const data = await res.json();
         if (data.ok) {
             let driveUploadNote = '';
             // Даяр болгон PDFти 5-бөлүмгө (жаңы жылга) жана тандалган Google Drive папкасына сактоо
@@ -5941,14 +7281,15 @@ form.onsubmit = async (e) => {
                 }
                 const newYear = Number(takrirYear);
                 const fn = String(data.file_number || fileNumber).trim();
-                const fileNameFromUrl = data.download ? decodeURIComponent(String(data.download).split('/').pop().split('?')[0]) : `PDF_${fn}_${newYear}.pdf`;
+                const fileNameFromUrl = `${fn}.pdf`;
 
                 let driveId = '';
                 let driveUrl = '';
                 const pdfDriveFolder = getSelectedPdfFolder();
-                if(pdfBlob && pdfDriveFolder?.id && driveAccessToken){
+                if(pdfBlob && pdfDriveFolder?.id && (driveAccessToken || currentUser)){
                     try{
                         statusDiv.innerHTML = `<div class="loading-message">☁️ Google Drive («${escapeHTML(pdfDriveFolder.name)}») папкасына жүктөлүүдө...</div>`;
+                        await ensureDriveToken(false);
                         const pdfFileObj = new File([pdfBlob], fileNameFromUrl, { type: 'application/pdf' });
                         const uploaded = await uploadVideoToDrive(pdfFileObj, fn, null, capturedBeneficiary, pdfDriveFolder, false);
                         driveId = uploaded?.id || '';
@@ -5962,7 +7303,7 @@ form.onsubmit = async (e) => {
                     }
                 }
 
-                await idbPutPdfRecord({
+                const newFormRec = {
                     id: pdfRecordId(newYear, fn),
                     year: newYear,
                     fileNumber: fn,
@@ -5979,11 +7320,13 @@ form.onsubmit = async (e) => {
                     driveUrl,
                     blob: pdfBlob,
                     extracted: capturedFormFields
-                });
+                };
+                await idbPutPdfRecord(newFormRec);
+                syncPdfRecordFieldsToExcel(newFormRec);
                 renderChatList();
             }catch(saveErr){ console.error(saveErr); }
 
-            statusDiv.innerHTML = `<div class="success-message">✓ تم إنشاء الملف بنجاح!<br><strong>Файл №: ${escapeHTML(data.file_number)}</strong><br><a href="${data.download}" target="_blank" style="color:#15803d;font-weight:700;">اضغط هنا لتحميل الملف</a>${driveUploadNote}</div>`;
+            statusDiv.innerHTML = `<div class="success-message">✓ تم إنشاء الملف بنجاح!<br><strong>Файл №: ${escapeHTML(data.file_number)}</strong><br><a href="${data.download}" download="${escapeAttr(String(data.file_number || fileNumber).trim())}.pdf" target="_blank" style="color:#15803d;font-weight:700;">اضغط هنا لتحميل الملف</a>${driveUploadNote}</div>`;
             form.reset();
             ['photo10','photo1','photo2','photo3'].forEach(s=>setPdfSlotPreview(s,'',''));
             setTimeout(() => location.reload(), 2200);
@@ -5991,11 +7334,7 @@ form.onsubmit = async (e) => {
             statusDiv.innerHTML = `<div class="error-message">✕ حدث خطأ: ${escapeHTML(data.error || 'Белгисиз ката')}</div>`;
         }
     } catch (err) {
-        clearTimeout(fetchTimer);
-        const msg = err?.name === 'AbortError'
-            ? 'Сервер 60 секундда жооп берген жок (тайм-аут).'
-            : (err?.message || 'Сервер менен байланышууда ката кетти.');
-        statusDiv.innerHTML = `<div class="error-message">✕ ${escapeHTML(msg)}</div>`;
+        statusDiv.innerHTML = `<div class="error-message">✕ Сервер менен байланышууда ката кетти.</div>`;
     } finally {
         btn.disabled = false;
         btn.innerText = 'إنشاء ملف PDF (PDF даярдоо)';
@@ -6053,7 +7392,7 @@ async function savePdf(filename) {
         const a = document.createElement('a');
         a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (error) { alert(error.message); }
+    } catch (error) { showToast('❌ ' + error.message); }
 }
 
 const EXCEL_STORAGE_KEY = 'orphan_report_excel_database_v1';
@@ -6158,13 +7497,30 @@ async function applyOldYearPdfOverrides(number, showMessage = true){
     const fn = String(number || '').trim();
     if(!fn) return false;
 
+    const manualEdit = getManualEditForNumber(fn);
+    if(manualEdit){
+        const setInputVal = (name, val) => { const el = form.querySelector(`[name="${name}"]`); if(el && val !== undefined) el.value = val; };
+        setInputVal('sponsor', manualEdit.sponsor || '');
+        setInputVal('beneficiary', manualEdit.beneficiary || '');
+        setInputVal('beneficiary_number', manualEdit.beneficiary_number || '');
+        setInputVal('internal_number', manualEdit.internal_number || '');
+        setInputVal('birth_date', manualEdit.birth_date || '');
+        setInputVal('gender', manualEdit.gender || '');
+        setInputVal('health', manualEdit.health || '');
+        setInputVal('class', manualEdit.class_name || '');
+        setInputVal('future_wish', manualEdit.future_wish || '');
+        setInputVal('impact', manualEdit.impact || '');
+        setInputVal('notes', manualEdit.notes || '');
+        if(manualEdit.link) setInputVal('link', manualEdit.link);
+        return true;
+    }
     const rec = await idbGetPdfRecord(oldYear, fn);
     if(!rec) return false;
     if(fileNumberInput.value.trim() !== fn) return false;
 
     const skipWish = (oldYear === 2026);
     let ext = rec.extracted;
-    if((!ext || (ext.source !== 'form' && (ext.parserVersion !== 4 || !ext.health || !ext.class_raw || (!skipWish && !ext.future_wish)))) && rec.blob){
+    if((!ext || (ext.source !== 'form' && (ext.parserVersion !== 5 || !ext.health || !ext.class_raw || (!skipWish && !ext.future_wish)))) && rec.blob){
         try{
             const buf = await rec.blob.arrayBuffer();
             ext = await extractFieldsFromPdfArrayBuffer(buf, null, { skipFutureWish: skipWish });
@@ -6276,19 +7632,20 @@ excelFileInput.addEventListener('change', async (e) => {
         setStoredExcelRows(Array.from(unique.values()));
         statusDiv.innerHTML = `<div class="success-message">✓ Excel импорттолду: <strong>${unique.size}</strong> жазуу.</div>`;
         searchExcelByFileNumber(false);
+        if (fileFilter === 'excel') openExcelSpreadsheetView(true);
     } catch (err) {
         statusDiv.innerHTML = `<div class="error-message">✕ Ката: ${escapeHTML(err.message)}</div>`;
     }
     excelFileInput.value = '';
 });
 document.getElementById('excelExportBtn').addEventListener('click', () => {
-    const rows = getStoredExcelRows(); if (!rows.length) { alert('База бош.'); return; }
+    const rows = getStoredExcelRows(); if (!rows.length) { showToast('⚠️ База бош.'); return; }
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Orphans');
     XLSX.writeFile(wb, 'orphan_report_database.xlsx');
 });
 document.getElementById('excelDeleteBtn').addEventListener('click', () => {
-    if (!confirm('Excel базасын өчүрөсүзбү?')) return;
+    if(!window.__confirmDelExcel){window.__confirmDelExcel=true;showToast('Excel базасын өчүрүү үчүн дагы бир басыңыз');setTimeout(()=>{window.__confirmDelExcel=false;},4000);return;}window.__confirmDelExcel=false;
     localStorage.removeItem(EXCEL_STORAGE_KEY); updateExcelStatus();
     statusDiv.innerHTML = `<div class="success-message">✓ Excel базасы өчүрүлдү.</div>`;
 });
@@ -6301,6 +7658,8 @@ document.addEventListener("click", e => {
     if (menu && menu.style.display === "block" && !e.target.closest(".more-menu") && !e.target.closest(".circle-btn")) closeMoreMenu();
     const chooser = document.getElementById("plusMediaChooser");
     if (chooser && chooser.classList.contains("show") && !chooser.contains(e.target) && e.target !== document.getElementById("floatingPlus")) closePlusMediaChooser();
+    const exPop = document.getElementById("excelColFilterPopover");
+    if (exPop && exPop.classList.contains("show") && !exPop.contains(e.target) && !e.target.closest(".excel-col-filter-btn")) closeExcelColFilterPopover();
 });
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -6309,10 +7668,12 @@ document.addEventListener("DOMContentLoaded", function() {
     preloadAllPhotoBundlesFromIDB();
     preloadAllPdfsFromIDB();
     syncAllTakrirLinksToServer(getFiles());
+    if(fileFilter==='pdf_maker') fileFilter='all';
     syncPlusChooserButtonsForFilter();
     renderChatList();
     showWelcome();
     switchAppMode('qr');
+    if(fileFilter==='excel') openExcelSpreadsheetView(true);
     if (!currentUser) setTimeout(() => googleLogin(), 350);
     else ensureDriveToken().then(() => syncFilesFromDrive()).catch(() => {});
 });
