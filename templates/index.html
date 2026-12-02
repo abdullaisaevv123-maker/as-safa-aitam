@@ -5926,6 +5926,50 @@ function triggerBlobDownload(blob, filename){
     setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
 
+async function generateWordBlobFromServerOrFallback(payload){
+    const fn = String(payload.fileNumber || '').trim();
+    const fd = new FormData();
+    fd.append('country', payload.country || 'قرغيزستان');
+    fd.append('file_number', fn);
+    fd.append('sponsor', payload.sponsor || '');
+    fd.append('beneficiary', payload.beneficiary || '');
+    fd.append('beneficiary_number', payload.beneficiary_number || '');
+    fd.append('internal_number', payload.internal_number || '');
+    fd.append('birth_date', payload.birth_date || '');
+    fd.append('gender', payload.gender || '');
+    fd.append('health', payload.health || '');
+    fd.append('class', payload.class_name || '');
+    fd.append('future_wish', payload.future_wish || '');
+    fd.append('impact', payload.impact || '');
+    fd.append('notes', payload.notes || '');
+    fd.append('link', payload.link || '');
+
+    const slots = ['photo10', 'photo1', 'photo2', 'photo3'];
+    for(const slotKey of slots){
+        const src = payload.bundle?.slots?.[slotKey] || '';
+        if(src){
+            const fname = payload.bundle?.slotNames?.[slotKey] || `${fn}_${slotKey}.jpg`;
+            const fObj = dataUrlToFile(src, fname);
+            if(fObj) fd.append(slotKey, fObj);
+        }
+    }
+
+    try{
+        const res = await fetch('/api/generate_word', { method: 'POST', body: fd });
+        if(res.ok){
+            const data = await res.json();
+            if(data.ok && data.download){
+                const dlRes = await fetch(data.download);
+                if(dlRes.ok){
+                    return await dlRes.blob();
+                }
+            }
+        }
+    }catch(e){}
+
+    return await buildOrphanReportDocxBlob(payload);
+}
+
 async function generateSingleStatusWord(fn){
     if(isBatchGeneratingPdfs) return;
     isBatchGeneratingPdfs = true;
@@ -5934,7 +5978,7 @@ async function generateSingleStatusWord(fn){
             ? readEditedPayloadFromStatusForm(window.__statusEditDraft)
             : await buildMergedPdfPayloadForNumber(fn);
         showToast(`⏳ ${fn}.docx даярдалууда...`);
-        const blob = await buildOrphanReportDocxBlob(payload);
+        const blob = await generateWordBlobFromServerOrFallback(payload);
         triggerBlobDownload(blob, `${String(fn).trim()}.docx`);
         showToast(`✅ ${fn}.docx даярдалды!`);
     }catch(err){
@@ -5956,7 +6000,7 @@ async function generateSelectedStatusWords(){
         showToast(`⏳ Word даярдалууда: ${i + 1} / ${targets.length} (№ ${fn})`);
         try{
             const payload = await buildMergedPdfPayloadForNumber(fn);
-            const blob = await buildOrphanReportDocxBlob(payload);
+            const blob = await generateWordBlobFromServerOrFallback(payload);
             triggerBlobDownload(blob, `${String(fn).trim()}.docx`);
             okCount++;
         }catch(err){}
@@ -5973,7 +6017,7 @@ async function downloadWordForPdfRecord(id){
     try{
         showToast(`⏳ ${fn}.docx даярдалууда...`);
         const payload = await buildMergedPdfPayloadForNumber(fn);
-        const blob = await buildOrphanReportDocxBlob(payload);
+        const blob = await generateWordBlobFromServerOrFallback(payload);
         triggerBlobDownload(blob, `${fn}.docx`);
         showToast(`✅ ${fn}.docx даярдалды!`);
     }catch(err){
@@ -6022,7 +6066,7 @@ async function generateFormWord(){
     if(wBtn) wBtn.disabled = true;
     try{
         statusDiv.innerHTML = `<div class="loading-message">⏳ ${escapeHTML(fn)}.docx даярдалууда...</div>`;
-        const blob = await buildOrphanReportDocxBlob(payload);
+        const blob = await generateWordBlobFromServerOrFallback(payload);
         triggerBlobDownload(blob, `${fn}.docx`);
         statusDiv.innerHTML = `<div class="success-message">✓ <strong>${escapeHTML(fn)}.docx</strong> Word файлы даярдалды!</div>`;
     }catch(err){
