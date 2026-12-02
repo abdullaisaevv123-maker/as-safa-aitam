@@ -2,6 +2,10 @@ import html
 import io
 import os
 import sqlite3
+import re
+import zipfile
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
 from datetime import datetime
 import cv2
@@ -16,6 +20,17 @@ from flask import Flask, jsonify, render_template, request, send_from_directory,
 # ============================================================
 BASE = Path(__file__).resolve().parent
 TEMPLATE = BASE / "template.pdf"
+WORD_TEMPLATE_CANDIDATES = [
+    BASE / "Образец.docx",
+    BASE / "word_template.docx",
+    BASE / "template.docx",
+]
+
+def _find_word_template():
+    for cand in WORD_TEMPLATE_CANDIDATES:
+        if cand.exists():
+            return cand
+    return None
 GENERATED = BASE / "generated"
 GENERATED.mkdir(exist_ok=True)
 DATABASE = BASE / "beneficiaries.db"
@@ -652,6 +667,268 @@ def build(form, files):
     return out
 
 # ============================================================
+# WORD (.DOCX) BUILD — 100% EXACT REPLICA OF TEMPLATE.PDF
+# ============================================================
+EMU_PER_PT = 12700
+
+def _pt_to_emu(val_pt):
+    return int(round(float(val_pt) * EMU_PER_PT))
+
+def _make_word_textbox_anchor_xml(doc_pr_id, x_pt, y_pt, w_pt, h_pt, text, size_pt=18, align="right", top_align=False, is_ltr=False):
+    val = str(text or "").strip()
+    if not val:
+        return ""
+
+    cx = max(127000, _pt_to_emu(w_pt))
+    cy = max(127000, _pt_to_emu(h_pt))
+    pos_x = _pt_to_emu(x_pt)
+    pos_y = _pt_to_emu(y_pt)
+    sz_half_pt = max(18, int(round(size_pt * 2)))
+    jc = "center" if align == "center" else ("left" if align == "left" else "right")
+    v_anchor = "t" if top_align else "ctr"
+    rtl_xml = "" if is_ltr else "<w:rtl/>"
+    bidi_xml = "" if is_ltr else "<w:bidi/>"
+
+    paragraphs_xml = []
+    for line in val.splitlines():
+        paragraphs_xml.append(
+            f'<w:p><w:pPr>{bidi_xml}<w:jc w:val="{jc}"/><w:spacing w:before="0" w:after="20"/></w:pPr>'
+            f'<w:r><w:rPr><w:rFonts w:ascii="Sakkal Majalla" w:hAnsi="Sakkal Majalla" w:cs="Sakkal Majalla"/>'
+            f'<w:sz w:val="{sz_half_pt}"/><w:szCs w:val="{sz_half_pt}"/><w:color w:val="141414"/>{rtl_xml}</w:rPr>'
+            f'<w:t xml:space="preserve">{xml_escape(line)}</w:t></w:r></w:p>'
+        )
+
+    return (
+        f'<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+        f'<mc:Choice Requires="wps">'
+        f'<w:drawing>'
+        f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{251680000 + doc_pr_id}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">'
+        f'<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="page"><wp:posOffset>{pos_x}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="page"><wp:posOffset>{pos_y}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        f'<wp:wrapNone/>'
+        f'<wp:docPr id="{doc_pr_id}" name="FieldBox {doc_pr_id}"/>'
+        f'<wp:cNvGraphicFramePr/>'
+        f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">'
+        f'<wps:wsp><wps:cNvSpPr txBox="1"/>'
+        f'<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+        f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr>'
+        f'<wps:txbx><w:txbxContent>{"".join(paragraphs_xml)}</w:txbxContent></wps:txbx>'
+        f'<wps:bodyPr rot="0" spcFirstLastPara="0" vertOverflow="overflow" horzOverflow="overflow" vert="horz" wrap="square" lIns="63500" tIns="25400" rIns="63500" bIns="25400" anchor="{v_anchor}"/>'
+        f'</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing>'
+        f'</mc:Choice></mc:AlternateContent></w:r>'
+    )
+
+def _make_word_image_anchor_xml(doc_pr_id, r_id, x_pt, y_pt, w_pt, h_pt):
+    cx = max(127000, _pt_to_emu(w_pt))
+    cy = max(127000, _pt_to_emu(h_pt))
+    pos_x = _pt_to_emu(x_pt)
+    pos_y = _pt_to_emu(y_pt)
+    return (
+        f'<w:r><w:drawing>'
+        f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{251670000 + doc_pr_id}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">'
+        f'<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="page"><wp:posOffset>{pos_x}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="page"><wp:posOffset>{pos_y}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        f'<wp:wrapNone/>'
+        f'<wp:docPr id="{doc_pr_id}" name="ImageSlot {doc_pr_id}"/>'
+        f'<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:nvPicPr><pic:cNvPr id="{doc_pr_id}" name="ImageSlot {doc_pr_id}"/><pic:cNvPicPr/></pic:nvPicPr>'
+        f'<pic:blipFill><a:blip r:embed="{r_id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+        f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        f'</pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    )
+
+def _collect_template_widget_rects():
+    rects = {}
+    if not TEMPLATE.exists():
+        return rects
+    doc = fitz.open(str(TEMPLATE))
+    try:
+        for pno in range(len(doc)):
+            for w in list(doc[pno].widgets() or []):
+                if w.field_name:
+                    rects[(pno, w.field_name)] = fitz.Rect(w.rect)
+    finally:
+        doc.close()
+    return rects
+
+def _inject_runs_into_body_paragraph(doc_xml, p_index, runs_xml):
+    if not runs_xml:
+        return doc_xml
+    body_start = doc_xml.find("<w:body>")
+    if body_start == -1:
+        return doc_xml
+    pos = body_start + len("<w:body>")
+    current_idx = 0
+    while current_idx <= p_index:
+        m_open = re.search(r"<w:p(?:\s[^>]*)?>", doc_xml[pos:])
+        if not m_open:
+            return doc_xml
+        p_start = pos + m_open.start()
+        # Find matching </w:p> accounting for nested <w:p> inside <w:txbxContent>
+        depth = 0
+        scan = p_start
+        p_end = -1
+        for tok in re.finditer(r"<(/?)w:p(?:\s[^>]*)?>", doc_xml[p_start:]):
+            if tok.group(1) == "":
+                depth += 1
+            else:
+                depth -= 1
+                if depth == 0:
+                    p_end = p_start + tok.start()
+                    break
+        if p_end == -1:
+            return doc_xml
+        if current_idx == p_index:
+            return doc_xml[:p_end] + runs_xml + doc_xml[p_end:]
+        pos = p_end + len("</w:p>")
+        current_idx += 1
+    return doc_xml
+
+def build_word(form, files):
+    word_tpl = _find_word_template()
+    if not word_tpl:
+        raise FileNotFoundError("Образец.docx (же word_template.docx) табылган жок.")
+
+    widget_rects = _collect_template_widget_rects()
+    form_dict = dict(form)
+    if not (form_dict.get("class_name") or "").strip():
+        form_dict["class_name"] = (form_dict.get("class") or "").strip()
+
+    page_runs = {0: [], 1: [], 2: []}
+    new_media = []
+    new_rels = []
+
+    with zipfile.ZipFile(str(word_tpl), "r") as zin:
+        doc_xml = zin.read("word/document.xml").decode("utf-8")
+        rels_xml = zin.read("word/_rels/document.xml.rels").decode("utf-8")
+        ct_xml = zin.read("[Content_Types].xml").decode("utf-8")
+
+        existing_rids = [int(x) for x in re.findall(r'Id="rId(\d+)"', rels_xml)]
+        next_rid = (max(existing_rids) + 1) if existing_rids else 50
+        existing_docprs = [int(x) for x in re.findall(r'<wp:docPr[^>]*\sid="(\d+)"', doc_xml)]
+        next_docpr = (max(existing_docprs) + 1) if existing_docprs else 100
+
+        # 1. Text fields (same TEXT mapping as build())
+        for k, (p, f_name) in TEXT.items():
+            value = (form_dict.get(k) or "").strip()
+            rect = widget_rects.get((p, f_name))
+            if not value or rect is None or p not in page_runs:
+                continue
+            top_align = k in ("impact", "notes")
+            size_pt = 16 if k in ("impact", "notes") else 19
+            page_runs[p].append(
+                _make_word_textbox_anchor_xml(
+                    next_docpr, rect.x0, rect.y0, rect.width, rect.height,
+                    value, size_pt=size_pt, align="right", top_align=top_align
+                )
+            )
+            next_docpr += 1
+
+        # 2. Images (photo10, photo1, photo2, photo3)
+        for k, (p, f_name) in IMAGES.items():
+            if k in ("qr_code", "link_area"):
+                continue
+            rect = widget_rects.get((p, f_name))
+            if k not in files or rect is None or p not in page_runs:
+                continue
+            img_bytes = files[k]
+            if k == "photo10":
+                img_bytes = prepare_photo10(img_bytes)
+            im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+            im = ImageOps.fit(
+                im,
+                (max(300, int(rect.width * 5)), max(300, int(rect.height * 5))),
+                method=Image.Resampling.LANCZOS,
+                centering=(0.5, 0.5),
+            )
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=92)
+            rid = f"rId{next_rid}"
+            next_rid += 1
+            media_name = f"media/word_slot_{k}.jpg"
+            new_media.append((f"word/{media_name}", buf.getvalue()))
+            new_rels.append(
+                f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{media_name}"/>'
+            )
+            page_runs[p].append(
+                _make_word_image_anchor_xml(next_docpr, rid, rect.x0, rect.y0, rect.width, rect.height)
+            )
+            next_docpr += 1
+
+        # 3. QR code + Link text on Page 3 (p=2)
+        link = (form_dict.get("link") or "").strip()
+        if link:
+            qr_rect = widget_rects.get((2, IMAGES["qr_code"][1]))
+            if qr_rect is not None:
+                qr_bytes = generate_qr_bytes(link)
+                rid = f"rId{next_rid}"
+                next_rid += 1
+                media_name = "media/word_slot_qr.jpg"
+                new_media.append((f"word/{media_name}", qr_bytes))
+                new_rels.append(
+                    f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{media_name}"/>'
+                )
+                page_runs[2].append(
+                    _make_word_image_anchor_xml(next_docpr, rid, qr_rect.x0, qr_rect.y0, qr_rect.width, qr_rect.height)
+                )
+                next_docpr += 1
+
+            link_rect = widget_rects.get((2, IMAGES["link_area"][1]))
+            if link_rect is not None:
+                page_runs[2].append(
+                    _make_word_textbox_anchor_xml(
+                        next_docpr, link_rect.x0, link_rect.y0, link_rect.width, link_rect.height,
+                        link, size_pt=12, align="center", top_align=False, is_ltr=True
+                    )
+                )
+                next_docpr += 1
+
+        # Map PDF page index -> Body paragraph index in Образец.docx (0 -> 0, 1 -> 1, 2 -> 4)
+        p_map = {0: 0, 1: 1, 2: 4}
+        for pdf_p, body_p_idx in sorted(p_map.items(), key=lambda x: x[1], reverse=True):
+            if page_runs[pdf_p]:
+                doc_xml = _inject_runs_into_body_paragraph(doc_xml, body_p_idx, "".join(page_runs[pdf_p]))
+
+        if new_rels:
+            rels_xml = rels_xml.replace("</Relationships>", "".join(new_rels) + "</Relationships>")
+
+        if 'Extension="jpg"' not in ct_xml and 'Extension="jpeg"' not in ct_xml:
+            ct_xml = ct_xml.replace(
+                "</Types>",
+                '<Default Extension="jpg" ContentType="image/jpeg"/></Types>'
+            )
+
+        file_number = (form_dict.get("file_number") or "NO_NUMBER").strip()
+        safe_file_number = "".join(c for c in file_number if c.isalnum() or c in ("-", "_")) or "NO_NUMBER"
+        out = GENERATED / f"{safe_file_number}.docx"
+
+        with zipfile.ZipFile(str(out), "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                if item.filename == "word/document.xml":
+                    zout.writestr(item, doc_xml.encode("utf-8"))
+                elif item.filename == "word/_rels/document.xml.rels":
+                    zout.writestr(item, rels_xml.encode("utf-8"))
+                elif item.filename == "[Content_Types].xml":
+                    zout.writestr(item, ct_xml.encode("utf-8"))
+                else:
+                    zout.writestr(item, zin.read(item.filename))
+            for fname, fbytes in new_media:
+                zout.writestr(fname, fbytes)
+
+    return out
+
+# ============================================================
 # DATABASE SAVE
 # ============================================================
 def save_beneficiary(form_dict, pdf_filename):
@@ -851,6 +1128,32 @@ def generate():
             out.unlink(missing_ok=True)
             return jsonify(ok=False, error=str(e)), 400
 
+        return jsonify(
+            ok=True,
+            download=url_for("download", filename=out.name),
+            file_number=file_number,
+        )
+    except Exception as e:
+        return jsonify(ok=False, error=str(e)), 500
+
+@app.post("/api/generate_word")
+def generate_word():
+    try:
+        files = {}
+        for k in ("photo10", "photo1", "photo2", "photo3"):
+            f = request.files.get(k)
+            if f and f.filename:
+                files[k] = f.read()
+
+        form_dict = dict(request.form)
+        if not (form_dict.get("class_name") or "").strip():
+            form_dict["class_name"] = (form_dict.get("class") or "").strip()
+
+        file_number = (form_dict.get("file_number") or "").strip()
+        if not file_number:
+            return jsonify(ok=False, error="Файл № киргизиңиз."), 400
+
+        out = build_word(request.form, files)
         return jsonify(
             ok=True,
             download=url_for("download", filename=out.name),
